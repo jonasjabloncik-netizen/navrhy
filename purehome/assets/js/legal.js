@@ -2,15 +2,14 @@
    Texty jsou převzaté beze změny. Odkazy se píšou jako [text](adresa).
    Údaje poskytovatelky (jméno, IČO, sídlo, kontakty) se berou z data.js (contact).
 
-   K DOPLNĚNÍ (na webu jsou vidět jako „doplní se“ nebo „návrh k potvrzení“):
-   - terms.validFrom: datum účinnosti, až bude jasné spuštění
-   - privacy: konkrétní poskytovatelé a věta o cookies (návrh podle toho, jak web funguje teď)
+   Účinnost podmínek od 7. 12. 2026 (Ivana, 26. 11. 2026).
+   V osobních údajích jsou konkrétní poskytovatelé a věta o cookies popsané podle toho, jak web funguje.
 */
 window.PH_LEGAL = {
   /* Obchodní podmínky + poučení + vzorový formulář jsou na jedné stránce (podminky.html) */
   terms: {
     title: 'Obchodní podmínky úklidových služeb',
-    validFrom: null,
+    validFrom: '7.\u00a012.\u00a02026',
     sections: [
       { id: 'sluzby', title: 'Služby a objednávky', items: [
         'Poskytuji běžný, pravidelný a generální úklid domácností a individuálně sjednané doplňkové služby. Konkrétní rozsah, termín a cenu domlouvám se zákazníkem předem.',
@@ -87,7 +86,7 @@ window.PH_LEGAL = {
       ] },
       { id: 'pristup', title: 'Kdo může mít k údajům přístup', items: [
         'Údaje mohou být v nezbytném rozsahu zpracovávány poskytovateli e-mailu, webhostingu, formuláře a dalších používaných technických služeb, případně účetnímu nebo odbornému poradci.',
-        { label: 'Konkrétní poskytovatelé:', draft: 'Google (e-mailová schránka Gmail a Kalendář Google, kam se zapisují rezervace z webu), WhatsApp (Meta), pokud mi napíšete přes WhatsApp, a hosting webu.', tag: 'návrh k potvrzení' }
+        { label: 'Konkrétní poskytovatelé:', text: 'Google (e-mailová schránka Gmail a Kalendář Google, kam se zapisují rezervace z webu), WhatsApp (Meta), pokud mi napíšete přes WhatsApp, a hosting webu.' }
       ] },
       { id: 'prava', title: 'Vaše práva', items: [
         'Máte právo požádat o přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování, případně přenositelnost údajů nebo vznést námitku, pokud to odpovídá zákonným podmínkám.',
@@ -96,7 +95,7 @@ window.PH_LEGAL = {
         'Osobní údaje nepoužívám k zasílání nevyžádaných reklamních sdělení ani k automatizovanému rozhodování.'
       ] },
       { id: 'cookies', title: 'Webové technologie a cookies', items: [
-        { draft: 'Tento web nepoužívá cookies ani analytické a reklamní nástroje. V prohlížeči si po dobu návštěvy pamatuje jen to, že jste už viděli úvodní animaci. Údaje z rezervace (jméno, telefon, případně e-mail a adresa, termín a podrobnosti úklidu) se odešlou do mého Kalendáře Google, až když rezervaci sami odešlete. Fotky web nikam nenahrává, posíláte je sami e-mailem nebo přes WhatsApp.', tag: 'návrh k potvrzení' }
+        { text: 'Tento web nepoužívá cookies ani analytické a reklamní nástroje. V prohlížeči si po dobu návštěvy pamatuje jen to, že jste už viděli úvodní animaci. Údaje z rezervace (jméno, telefon, případně e-mail a adresa, termín a podrobnosti úklidu) se odešlou do mého Kalendáře Google, až když rezervaci sami odešlete. Fotky web nikam nenahrává, posíláte je sami e-mailem nebo přes WhatsApp.' }
       ] }
     ]
   }

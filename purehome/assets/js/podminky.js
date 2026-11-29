@@ -25,6 +25,7 @@
     if (it === '@prices') return '<ul class="vop-list">' + prices().map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
     if (typeof it === 'object' && it.list) return '<ul class="vop-list">' + it.list.map(function (x) { return '<li>' + md(x) + '</li>'; }).join('') + '</ul>';
     if (typeof it === 'object' && it.h) return '<h4 class="vop-h">' + esc(it.h) + '</h4>';
+    if (typeof it === 'object' && it.text) return '<p>' + (it.label ? '<b>' + esc(it.label) + '</b> ' : '') + md(it.text) + '</p>';
     if (typeof it === 'object' && it.draft) return '<p class="vop-draft">' + (it.label ? '<b>' + esc(it.label) + '</b> ' : '') + md(it.draft) + ' <span class="todo">' + esc(it.tag) + '</span></p>';
     return '<p>' + md(it) + '</p>';
   }

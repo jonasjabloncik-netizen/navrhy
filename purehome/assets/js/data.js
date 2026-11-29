@@ -1,14 +1,15 @@
-/* PURE HOME Ostrava · koncept webu v10 od MALUS/01
+/* PURE HOME Ostrava · koncept webu v11 od MALUS/01
    Veškerý obsah webu je tady. Stránky se z těchto dat vykreslují,
    takže úprava ceny, textu nebo kontaktu se dělá jen v tomto souboru.
    Právní texty (obchodní podmínky, poučení, formulář, osobní údaje) jsou v legal.js.
 
    Všechny kontakty, ceny, časy a údaje jsou od Ivany (podklady z 9. a 23. 11. 2026).
+   Ivaniny odpovědi z 26. 11. 2026: podmínky platí od 7. 12. 2026, sobotní příplatek 25 % z celkové ceny,
+   adresa ve Vrázově na web nepatří, úklid nad 5 h = celý den, rezervace 10 týdnů dopředu, tlačítko „Rezervovat úklid“.
    K DOPLNĚNÍ před spuštěním:
    - booking.endpoint: adresa propojení s Ivaniným Kalendářem Google (návod: kalendar-google/NAVOD.md);
      dokud je prázdná, kalendář běží v ukázkovém režimu
-   - contact.facebookUrl: odkaz na stránku PureHome Ostrava na Facebooku
-   - legal.js: účinnost podmínek, konkrétní poskytovatelé a věta o cookies (návrh k potvrzení)
+   - contact.facebookUrl: odkaz na stránku PureHome Ostrava na Facebooku (do té doby jen název)
 */
 window.PH = {
   brand: {
@@ -29,7 +30,7 @@ window.PH = {
     seat: 'Skalní 293/15, 793 42 Janovice u Rýmařova',
     vat: 'Neplátce DPH',
     area: 'Ostrava a okolí',
-    hours: [['Pondělí–pátek', 'po domluvě'], ['Sobota', '+25\u00a0% k hodinové sazbě'], ['Neděle', 'zavřeno']],
+    hours: [['Pondělí–pátek', 'po domluvě'], ['Sobota', '+25\u00a0% k celkové ceně'], ['Neděle', 'zavřeno']],
     payment: 'Hotově, nebo převodem pomocí QR kódu. Platí se až po úklidu.',
     pay: [['cash', 'Hotově'], ['qr', 'Převodem pomocí QR kódu']]
   },
@@ -106,7 +107,7 @@ window.PH = {
       from: 500,
       rates: [['Běžné znečištění', 500], ['Zvýšené znečištění', 600], ['Silné znečištění', 700]]
     },
-    note: 'Ceny jsou za hodinu práce a jsou konečné, Ivana není plátce DPH. V sobotu +25\u00a0% k hodinové sazbě, v neděli je zavřeno.'
+    note: 'Ceny jsou za hodinu práce a jsou konečné, Ivana není plátce DPH. V sobotu +25\u00a0% k celkové ceně, v neděli je zavřeno.'
   },
 
   /* Vybavení: přístroje jako výběr („mimo jiné“), body popisků jsou souřadnice na fotkách. */
@@ -174,7 +175,7 @@ window.PH = {
   pricing: {
     minimum: 1200,                             /* z prvních poznámek (7. 11.), v nových podmínkách není: potvrdit */
     hourly: { min: 2, max: 12, step: 0.5, start: 3 },
-    saturday: 0.25,                            /* sobota +25 % k hodinové sazbě úklidu */
+    saturday: 0.25,                            /* sobota +25 % z celkové ceny: úklid, doplňky i doprava (Ivana, 26. 11.) */
     /* Orientační časy pro jednu uklízečku (Ivana, 9. 11.). [od, do] v hodinách. */
     sizes: [
       { id: 's1', label: '1+kk nebo 1+1', regular: [2, 2.5], general: [3, 4] },

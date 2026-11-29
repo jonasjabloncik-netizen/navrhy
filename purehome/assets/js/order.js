@@ -2,7 +2,7 @@
    Průvodce po krocích: druh, četnost, velikost domova (odhad času na ciferníku podle Ivaniných časů),
    znečištění (sazba podle četnosti a znečištění), doplňky, místo (vzdálenost od hranice Ostravy),
    termín v kalendáři s obsazeností (dopoledne / odpoledne, delší úklid celý den; v neděli zavřeno,
-   v sobotu +25 %) a kontakt. Vedle se živě skládá lístek s cenou.
+   v sobotu +25 % z celkové ceny) a kontakt. Vedle se živě skládá lístek s cenou.
    Odeslání jde přes booking.js: v živém režimu do Ivanina Kalendáře Google, v ukázce jen do prohlížeče.
    Fotky zákazník pošle po rezervaci sám (sdílením, přes WhatsApp nebo e-mailem). */
 (function (W, D) {
@@ -46,8 +46,7 @@
   function compute() {
     var type = calc.type || 'regular', l = lvl(calc.level || 'bezna');
     var rate = rateOf(type, calc.freq || 'weekly', l), work = rate * calc.hours;
-    var sat = slotOn() && isSat(calc.date), satExtra = sat ? work * PR.saturday : 0;
-    var services = work + satExtra, from = false, adds = [];
+    var services = work, from = false, adds = [];
     PR.addons.forEach(function (a) {
       var s = calc.addons[a.id]; if (!s.on) return;
       if (a.unit === 'fixed') { services += a.price; adds.push([a.label, kc(a.price)]); }
@@ -56,8 +55,10 @@
       else { from = true; adds.push([a.label, 'individuálně']); }
     });
     var tr = trOf(calc.travel || 't0');
-    var total = Math.max(services, PR.minimum) + (tr.price || 0);
-    return { rate: rate, work: work, sat: sat, satExtra: satExtra, adds: adds, services: services, min: services < PR.minimum, tr: tr, total: total, from: from || tr.price === null };
+    /* sobotní příplatek se počítá z celkové ceny: úklid, doplňky, doplatek do minima i doprava (Ivana, 26. 11.) */
+    var base = Math.max(services, PR.minimum) + (tr.price || 0);
+    var sat = slotOn() && isSat(calc.date), satExtra = sat ? Math.round(base * PR.saturday) : 0;
+    return { rate: rate, work: work, sat: sat, satExtra: satExtra, adds: adds, services: services, min: services < PR.minimum, tr: tr, total: base + satExtra, from: from || tr.price === null };
   }
 
   /* ---------- obsah kroků ---------- */
@@ -100,7 +101,7 @@
       '<div class="zones">' + PR.travel.map(function (t) { return choice('travel', t.id, esc(t.pick), '', trPrice(t)); }).join('') +
       '<p class="zones__note">' + esc(PR.parking.join(' ')) + '.</p></div></div>' +
       '<label class="town"><span>Obec nebo městská část <em>(nepovinné)</em></span><input type="text" data-town maxlength="60" autocomplete="off" placeholder="např. Poruba, Hlučín, Mariánské Hory"></label>',
-    when: '<h3 class="ws__title">Kdy se vám to hodí?</h3><p class="ws__hint">V kalendáři vidíte volná dopoledne a odpoledne. V sobotu je příplatek ' + SAT + ' k hodinové sazbě, v neděli je zavřeno.</p>' +
+    when: '<h3 class="ws__title">Kdy se vám to hodí?</h3><p class="ws__hint">V kalendáři vidíte volná dopoledne a odpoledne. V sobotu je příplatek ' + SAT + ' z celkové ceny, v neděli je zavřeno.</p>' +
       '<div class="when2"><div class="cal" aria-label="Kalendář volných termínů"><div class="cal__head"><button type="button" data-m="-1" aria-label="Předchozí měsíc">‹</button><b data-month></b><button type="button" data-m="1" aria-label="Další měsíc">›</button></div>' +
       '<div class="cal__wd" aria-hidden="true"><span>po</span><span>út</span><span>st</span><span>čt</span><span>pá</span><span class="is-sat">so</span><span class="is-sun">ne</span></div>' +
       '<div class="cal__body"><div class="cal__grid" data-grid></div><div class="cal__state" data-calstate aria-live="polite"></div></div>' +
@@ -364,7 +365,7 @@
       html += '<h4 class="side__day">' + esc(dLong(calc.date)) + '</h4><div class="slots">' + opts.map(function (o) {
         var on = calc.part === o[0];
         return '<button type="button" class="slot" data-slot="' + o[0] + '" aria-pressed="' + on + '"' + (o[1] ? '' : ' disabled') + '><b>' + esc(partOf(o[0]).label) + '</b><span>' + (o[1] ? (on ? 'vybráno' : 'volno') : 'obsazeno') + '</span></button>';
-      }).join('') + '</div>' + (isSat(calc.date) ? '<p class="side__sat">Sobota: příplatek ' + SAT + ' k hodinové sazbě.</p>' : '');
+      }).join('') + '</div>' + (isSat(calc.date) ? '<p class="side__sat">Sobota: příplatek ' + SAT + ' z celkové ceny.</p>' : '');
     }
     if (nd && !calc.noSlot) html += '<p class="side__p">Úklid zabere zhruba ' + hrs(totalHours()) + ', proto se rezervuje celý den.</p>';
     if (!calc.noSlot) html += '<p class="side__p side__time">Přesný čas začátku domluví Ivana s vámi.</p>';
@@ -407,10 +408,10 @@
     if (calc.size) L.push([sizeOf(calc.size).label, '', 'is-muted']);
     if (calc.level) L.push(['Znečištění: ' + lvl(calc.level).row.toLowerCase(), '']);
     if (calc.type) L.push([hrs(calc.hours) + ' × ' + kc(res.rate), kc(res.work)]);
-    if (calc.type && res.sat) L.push(['Sobota, příplatek ' + SAT, '+ ' + kc(res.satExtra)]);
     res.adds.forEach(function (a) { L.push(a); });
     if (res.min && calc.type) L.push(['Doplatek do minima ' + kc(PR.minimum), '+ ' + kc(PR.minimum - res.services), 'is-muted']);
     if (calc.travel) L.push(['Doprava ' + res.tr.label + (calc.town ? ' (' + calc.town + ')' : ''), trPrice(res.tr)]);
+    if (calc.type && res.sat) L.push(['Sobota, příplatek ' + SAT, '+ ' + kc(res.satExtra)]);
     if (whenText()) L.push(['Termín: ' + whenText(), '', 'is-term']);
     else if (calc.noSlot) L.push(['Termín domluvíte s Ivanou', '', 'is-muted']);
     if (!L.length) L.push(['Vyberte druh úklidu', '', 'is-muted']);
@@ -447,7 +448,7 @@
       ['Domov', z ? z.label + ', odhad ' + hrs(calc.hours) : hrs(calc.hours)], ['Znečištění', lvl(calc.level).row],
       ['Navíc', res.adds.length ? res.adds.map(function (a) { return a[0]; }).join(', ') : 'nic'],
       ['Místo', placeText(true)], ['Termín', whenText() || 'domluvíte s Ivanou'],
-      ['Orientační cena', (res.from ? 'od ' : '') + kc(res.total)]];
+      ['Orientační cena', (res.from ? 'od ' : '') + kc(res.total) + (res.sat ? ', včetně sobotního příplatku' : '')]];
   }
   function plain(s) { return s.replace(/ /g, ' '); }
   function message() {
@@ -459,7 +460,7 @@
       (adds.length ? 'Navíc: ' + adds.join(', ') + '.\n' : '') +
       'Místo: ' + placeText() + ' (doprava ' + (res.tr.price === null ? 'po domluvě' : res.tr.price === 0 ? 'zdarma' : res.tr.price + ' Kč') + ').\n' +
       (whenText() ? 'Termín: ' + whenText() + '.\n' : 'Termín bych domluvil(a) s vámi.\n') +
-      'Orientační cena z webu: ' + (res.from ? 'od ' : '') + kc(res.total) + '.');
+      'Orientační cena z webu: ' + (res.from ? 'od ' : '') + kc(res.total) + (res.sat ? ' (včetně sobotního příplatku ' + SAT + ')' : '') + '.');
   }
   /* krátká zpráva k fotkám po odeslání rezervace */
   function photoMsg() {

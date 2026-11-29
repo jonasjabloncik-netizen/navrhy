@@ -1,4 +1,4 @@
-/* PURE HOME Ostrava · koncept webu v11 od MALUS/01
+/* PURE HOME Ostrava · koncept webu v12 od MALUS/01
    Veškerý obsah webu je tady. Stránky se z těchto dat vykreslují,
    takže úprava ceny, textu nebo kontaktu se dělá jen v tomto souboru.
    Právní texty (obchodní podmínky, poučení, formulář, osobní údaje) jsou v legal.js.
@@ -68,7 +68,7 @@ window.PH = {
   day: {
     label: 'Jak to probíhá',
     phases: [
-      { when: 'Rezervace', title: 'Vyberte si termín.', text: 'V kalendáři vidíte volná dopoledne a odpoledne. Přidáte 5 až 8 fotek a Ivana podle nich potvrdí rozsah, termín i cenu.', chips: ['Kuchyň', 'Sporák', 'Koupelna', 'Toaleta', 'Podlaha', 'Celkový pohled'], photos: true },
+      { when: 'Rezervace', title: 'Vyberte si termín.', text: 'V kalendáři vidíte volná dopoledne a odpoledne. Přidáte 5 až 8 fotek a Ivana podle nich potvrdí rozsah, termín i cenu.', chipsLabel: 'Co vyfotit', chips: ['Kuchyň', 'Sporák', 'Koupelna', 'Toaleta', 'Podlaha', 'Celkový pohled'], photos: true },
       { when: 'Klíče', title: 'Nemusíte být doma.', text: 'Klíče můžete Ivaně předat předem. Jejich převzetí potvrdí předávacím protokolem, používá je jen k úklidu a nikomu je nedá.' },
       { when: 'Úklid', title: 'Ivana uklízí přesně podle domluvy.', text: 'Přijede ve sjednaný termín s vlastním vybavením a šetrnými prostředky. Od vás potřebuje jen přístup, vodu a elektřinu.', tasks: ['Podlahy vysáté a vytřené', 'Koupelna a baterie', 'Toaleta', 'Kuchyňská linka', 'Prach z přístupných ploch', 'Odpad vynesený'] },
       { when: 'Platba', title: 'Platíte až po úklidu.', text: 'Hotově, nebo převodem pomocí QR kódu. Domluvenou cenu bez vašeho souhlasu nenavýšíme.' },

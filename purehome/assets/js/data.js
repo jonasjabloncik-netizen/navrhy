@@ -1,4 +1,5 @@
-/* PURE HOME Ostrava · koncept webu v12 od MALUS/01
+/* PURE HOME Ostrava · web v14 od MALUS/01, ostrá verze pro purehomeostrava.cz
+   v14 (2. 12. 2026): oprava poskakování stránky v Androidu, přehlednější ceník, platby vedle sebe, recenze.
    Veškerý obsah webu je tady. Stránky se z těchto dat vykreslují,
    takže úprava ceny, textu nebo kontaktu se dělá jen v tomto souboru.
    Právní texty (obchodní podmínky, poučení, formulář, osobní údaje) jsou v legal.js.
@@ -7,8 +8,7 @@
    Ivaniny odpovědi z 26. 11. 2026: podmínky platí od 7. 12. 2026, sobotní příplatek 25 % z celkové ceny,
    adresa ve Vrázově na web nepatří, úklid nad 5 h = celý den, rezervace 10 týdnů dopředu, tlačítko „Rezervovat úklid“.
    K DOPLNĚNÍ před spuštěním:
-   - booking.endpoint: adresa propojení s Ivaniným Kalendářem Google (návod: kalendar-google/NAVOD.md);
-     dokud je prázdná, kalendář běží v ukázkovém režimu
+   - booking.endpoint: zapojeno 2. 12. 2026 na Ivanin Kalendář Google „PURE HOME – úklidy“ (kalendar-google/NAVOD.md)
    - contact.facebookUrl: odkaz na stránku PureHome Ostrava na Facebooku (do té doby jen název)
 */
 window.PH = {
@@ -39,7 +39,7 @@ window.PH = {
      endpoint = adresa webové aplikace Google Apps Script napojené na Ivanin Kalendář Google.
      Bez ní běží ukázkový režim: obsazenost je vymyšlená a rezervace se uloží jen v prohlížeči. */
   booking: {
-    endpoint: null,
+    endpoint: null,                            /* NÁHLED na navrhy.malus01.com: ukázkový režim, nic se nikam neodesílá */
     days: 70,                                  /* kolik dní dopředu jde rezervovat (od zítřka) */
     halfDay: 5,                                /* úklid delší než 5 h zabere celý den */
     closed: [0],                               /* neděle zavřeno */
@@ -302,8 +302,25 @@ window.PH = {
     ]
   },
 
-  concept: {
-    badge: 'Koncept od MALUS/01',
-    footer: 'Návrh webu od studia MALUS/01. Pracovní verze. Produktové fotky patří jejich výrobcům (ETA, Kärcher, Frosch, Real).'
+  /* v14: recenze. Zákazník napíše recenzi na webu (okno „Napsat recenzi“, odkaz purehomeostrava.cz/#napsat-recenzi),
+     Ivaně přijde e-mail s tlačítkem Zveřejnit a recenze se uloží do její Google tabulky „PURE HOME – recenze“.
+     Na web jde jen recenze, kterou Ivana ověří a zveřejní. Ivana tam může vkládat i recenze, které dostala jinak
+     (se souhlasem zákazníka). Sekce se na webu ukáže, až bude zveřejněná aspoň jedna recenze.
+     Text „verify“ vyžaduje zákon o ochraně spotřebitele (§ 5a odst. 5): u recenzí musí být napsané, jak se ověřují. */
+  reviews: {
+    title: 'Co říkají zákazníci.',
+    verify: 'Recenzi může napsat jen zákazník, u kterého Ivana uklízela. Než ji zveřejní, ověří podle svých rezervací jméno a kontakt. Zveřejňuje kladné i kritické recenze a jejich text neupravuje. Nezveřejní jen recenzi, kterou nejde ověřit, nebo takovou, která obsahuje vulgarity či osobní údaje jiných lidí.',
+    per: 6,                                    /* kolik recenzí je vidět hned, další po kliknutí */
+    formTitle: 'Napsat recenzi',
+    formLead: 'Uklízela u vás Ivana? Napište, jak jste byli spokojení. Recenze se na webu ukáže, až Ivana ověří, že u vás opravdu uklízela.',
+    thanks: 'Děkujeme za recenzi.',
+    thanksText: 'Na webu se ukáže, jakmile Ivana ověří, že u vás uklízela.',
+    demo: 'Ukázka: tyhle recenze jsou vymyšlené, jen aby bylo vidět, jak bude sekce vypadat. Na ostrém webu budou jen skutečné recenze, které Ivana ověří a zveřejní.'
+  },
+
+  credit: {
+    note: 'Produktové fotky patří jejich výrobcům (ETA, Kärcher, Frosch, Real).',
+    by: 'Web vytvořilo studio',
+    url: 'https://malus01.com'
   }
 };

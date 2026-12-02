@@ -32,6 +32,17 @@
   /* změna velikosti okna: na dotykových zařízeních jen při změně šířky (otočení), ne při schování lišty prohlížeče */
   var rq = [], lastW = W.innerWidth, lastH = W.innerHeight, rzt;
   C.onResize = function (fn) { rq.push(fn); };
+  /* v14: jednotka výšky scén --u (1 % výšky okna v px, poprvé ji nastaví hlavička stránky). Přepočítá se jen
+     spolu s ostatním rozvržením: na telefonu při otočení, na počítači při změně okna. Některé prohlížeče
+     v Androidu mění vh pokaždé, když schovají lištu, a obsah pod scénami pak poskakoval (video od Ivany). */
+  C.onResize(function () {
+    try {
+      var p = D.createElement('div');
+      p.style.cssText = 'position:absolute;top:0;left:0;width:1px;visibility:hidden;pointer-events:none;height:100vh;height:100lvh';
+      H.appendChild(p); var u = p.offsetHeight / 100; H.removeChild(p);
+      if (u > 0) H.style.setProperty('--u', u + 'px');
+    } catch (e) {}
+  });
   W.addEventListener('resize', function () {
     clearTimeout(rzt);
     rzt = setTimeout(function () {
@@ -185,11 +196,12 @@
       '<div class="ftr__about"><h3>PURE HOME Ostrava</h3><p class="muted">' + esc(PH.brand.claim) + ' a okolí. Uklízí Ivana osobně.</p>' +
       '<p class="ftr__id">' + esc(CT.owner) + '<br>IČO ' + esc(CT.ico) + '<br>' + esc(CT.seat) + '<br>' + esc(CT.vat) + '</p></div>' +
       '<div><h3>Stránky</h3>' + PH.nav.reduce(function (a, n) { a.push(n); if (n.id === 'rezervace') a.push({ id: 'cenik', label: 'Ceník' }); return a; }, [])
-        .map(function (n) { return '<a href="' + base + '#' + n.id + '">' + esc(n.label) + '</a>'; }).join('<br>') + '</div>' +
+        .map(function (n) { return '<a href="' + base + '#' + n.id + '">' + esc(n.label) + '</a>'; }).join('<br>') + '<br><a href="' + base + '#napsat-recenzi">Napsat recenzi</a></div>' +
       '<div><h3>Kontakt</h3><a href="' + C.tel(CT.phone) + '">' + esc(CT.phone) + '</a><br><a href="' + C.wa() + '"' + ext + '>WhatsApp</a><br><a href="mailto:' + CT.email + '">' + C.mail(CT.email) + '</a><br>' +
       '<a href="' + C.ig() + '"' + ext + '>Instagram</a><br>' + C.fb('Facebook') + '</div>' +
       '<div><h3>Dokumenty</h3><a href="podminky.html">Obchodní podmínky</a><br><a href="podminky.html#odstoupeni">Odstoupení od smlouvy</a><br><a href="podminky.html#formular">Formulář pro odstoupení</a><br><a href="osobni-udaje.html">Osobní údaje</a></div>' +
-      '</div><p class="ftr__note">' + esc(PH.concept.footer) + '</p></div>';
+      '</div><div class="ftr__end"><p class="ftr__note">' + esc(PH.credit.note) + '</p>' +
+      '<a class="ftr__by" href="' + PH.credit.url + '"' + ext + '><span>' + esc(PH.credit.by) + '</span><img src="assets/img/malus01-logo.webp" alt="MALUS/01" width="360" height="164" loading="lazy"></a></div></div>';
   };
 
   W.PHC = C;

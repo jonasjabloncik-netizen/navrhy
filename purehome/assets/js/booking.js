@@ -68,6 +68,28 @@
     },
     /* jen v ukázce: smaže rezervace uložené v tomto prohlížeči */
     reset: function () { try { W.localStorage.removeItem(KEY); } catch (e) {} pending = null; },
-    hasLocal: function () { return local().length > 0; }
+    hasLocal: function () { return local().length > 0; },
+
+    /* v14: zveřejněné recenze { reviews: [{ r: hvězdičky, t: text, n: podpis, p: obec, d: 'yyyy-MM', a: odpověď Ivany }] }.
+       V ukázce jsou vymyšlené a na webu výrazně označené. Na ostrém webu jen to, co Ivana zveřejní v tabulce. */
+    reviews: function () {
+      if (demo) return new Promise(function (res) { setTimeout(function () { res({ ok: true, demo: true, reviews: SAMPLE }); }, 250); });
+      return timed(B.endpoint + (B.endpoint.indexOf('?') < 0 ? '?' : '&') + 'action=reviews&_=' + Date.now(), { method: 'GET' }, 12000)
+        .then(function (j) { if (!j || !j.ok || !Array.isArray(j.reviews)) throw new Error('data'); return j; });
+    },
+    /* v14: nová recenze. Uloží se do Ivaniny tabulky a na web jde až po jejím ověření. */
+    review: function (data) {
+      if (demo) return new Promise(function (res) { setTimeout(function () { res({ ok: true, demo: true }); }, 800); });
+      data.type = 'review';
+      return timed(B.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }, 20000);
+    }
   };
+
+  /* jen pro ukázku na navrhy.malus01.com: vymyšlené recenze, aby bylo vidět, jak sekce vypadá */
+  var SAMPLE = [
+    { r: 5, t: 'Ivana přijela přesně, všechno měla s sebou a po úklidu byt voněl malinou. Nejvíc mě potěšila koupelna, baterie jsou jako nové. Domluvily jsme se na úklidu každých 14 dní.', n: 'Jana N.', p: 'Poruba', d: '2026-11', a: '' },
+    { r: 5, t: 'Generální úklid před Vánoci. Předem jsme si podle fotek řekli rozsah i cenu a přesně to platilo.', n: 'Petr K.', p: 'Mariánské Hory', d: '2026-11', a: '' },
+    { r: 4, t: 'Moc pěkně uklizeno, okna bez šmouh. Jednu hvězdičku dávám dolů jen proto, že jsme termín museli jednou posunout.', n: 'Lucie M.', p: 'Hlučín', d: '2026-10', a: 'Děkuji, Lucie. Za posunutý termín se omlouvám, příště vám dám vědět s větším předstihem.' },
+    { r: 5, t: 'Konečně někdo, komu můžu nechat klíče a nebát se. Všechno proběhlo podle domluvy.', n: 'Martina S.', p: 'Ostrava-Jih', d: '2026-10', a: '' }
+  ];
 })(window);

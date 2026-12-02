@@ -7,7 +7,6 @@
   var CT = P.contact, PR = P.pricing;
   C.header({ base: 'index.html' });
   C.footer('index.html');
-  $('[data-render="badge"]').textContent = P.concept.badge;
 
   /* [text](adresa) → odkaz, vnější adresy do nového okna */
   function md(t) {

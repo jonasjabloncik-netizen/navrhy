@@ -4,6 +4,7 @@
 
    Účinnost podmínek od 7. 12. 2026 (Ivana, 26. 11. 2026).
    V osobních údajích jsou konkrétní poskytovatelé a věta o cookies popsané podle toho, jak web funguje.
+   v14: oddíl Recenze v osobních údajích (nový, Ivana ho má schválit), Tabulky Google mezi poskytovateli.
 */
 window.PH_LEGAL = {
   /* Obchodní podmínky + poučení + vzorový formulář jsou na jedné stránce (podminky.html) */
@@ -86,7 +87,13 @@ window.PH_LEGAL = {
       ] },
       { id: 'pristup', title: 'Kdo může mít k údajům přístup', items: [
         'Údaje mohou být v nezbytném rozsahu zpracovávány poskytovateli e-mailu, webhostingu, formuláře a dalších používaných technických služeb, případně účetnímu nebo odbornému poradci.',
-        { label: 'Konkrétní poskytovatelé:', text: 'Google (e-mailová schránka Gmail a Kalendář Google, kam se zapisují rezervace z webu), WhatsApp (Meta), pokud mi napíšete přes WhatsApp, a hosting webu.' }
+        { label: 'Konkrétní poskytovatelé:', text: 'Google (e-mailová schránka Gmail, Kalendář Google, kam se zapisují rezervace z webu, a Tabulky Google, kam se ukládají recenze), WhatsApp (Meta), pokud mi napíšete přes WhatsApp, a hosting webu.' }
+      ] },
+      /* v14: recenze z webu */
+      { id: 'recenze', title: 'Recenze', items: [
+        'Když napíšete recenzi, zpracovávám hodnocení, text recenze, jméno a obec, které uvedete k podpisu, a telefon nebo e-mail. Kontakt slouží jen k ověření, že jsem u vás uklízela, a na webu se nikdy nezobrazí.',
+        'Ověřenou recenzi zveřejním na tomto webu s hodnocením, textem, podpisem, obcí a měsícem, kdy přišla. Právním základem je váš souhlas, který dáváte odesláním recenze. Souhlas můžete kdykoli odvolat na uvedeném kontaktu a recenzi z webu odstraním.',
+        'Recenze ukládám do své tabulky Google. Zveřejněné recenze uchovávám, dokud jsou na webu. Nezveřejněné recenze a kontakty pro ověření mažu nejpozději do 6 měsíců.'
       ] },
       { id: 'prava', title: 'Vaše práva', items: [
         'Máte právo požádat o přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování, případně přenositelnost údajů nebo vznést námitku, pokud to odpovídá zákonným podmínkám.',
@@ -95,7 +102,7 @@ window.PH_LEGAL = {
         'Osobní údaje nepoužívám k zasílání nevyžádaných reklamních sdělení ani k automatizovanému rozhodování.'
       ] },
       { id: 'cookies', title: 'Webové technologie a cookies', items: [
-        { text: 'Tento web nepoužívá cookies ani analytické a reklamní nástroje. V prohlížeči si po dobu návštěvy pamatuje jen to, že jste už viděli úvodní animaci. Údaje z rezervace (jméno, telefon, případně e-mail a adresa, termín a podrobnosti úklidu) se odešlou do mého Kalendáře Google, až když rezervaci sami odešlete. Fotky web nikam nenahrává, posíláte je sami e-mailem nebo přes WhatsApp.' }
+        { text: 'Tento web nepoužívá cookies ani analytické a reklamní nástroje. V prohlížeči si po dobu návštěvy pamatuje jen to, že jste už viděli úvodní animaci. Údaje z rezervace (jméno, telefon, případně e-mail a adresa, termín a podrobnosti úklidu) se odešlou do mého Kalendáře Google, až když rezervaci sami odešlete. Recenze se odešle do mé tabulky Google, až když ji sami odešlete. Fotky web nikam nenahrává, posíláte je sami e-mailem nebo přes WhatsApp.' }
       ] }
     ]
   }

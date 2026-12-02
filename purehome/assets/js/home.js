@@ -179,9 +179,8 @@
       row('Kde uklízí', esc(CT.area)) + '</dl></div></div>';
   })();
 
-  /* ================= PATIČKA, LIŠTA, ŠTÍTEK ================= */
+  /* ================= PATIČKA A LIŠTA ================= */
   C.footer();
-  r('badge').textContent = P.concept.badge;
 
   var bar = r('mbar');
   bar.innerHTML = '<a class="btn" href="#rezervace">' + esc(P.hero.cta) + '</a><a class="btn btn--ghost" href="' + tel(CT.phone) + '">Zavolat</a>';

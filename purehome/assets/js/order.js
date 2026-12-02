@@ -144,20 +144,22 @@
       cash: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 9.5v5M18.5 9.5v5" stroke="currentColor" stroke-width="1.3"/></svg>',
       qr: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h6v6h-6zM14.5 3.5h6v6h-6zM3.5 14.5h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6z" fill="currentColor" stroke="currentColor"/><path d="M14.5 14.5h2.5v2.5h-2.5zM18 18h2.5v2.5H18zM18 14.5h2.5M14.5 20.5H17" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
     };
-    return '<div class="pay"><span class="pay__lead">' + esc(lead) + '</span>' + CT.pay.map(function (p) { return '<span class="pay__it">' + ICO[p[0]] + esc(p[1]) + '</span>'; }).join('') + '</div>';
+    /* v14: obě možnosti platby drží pohromadě v jednom řádku, i na telefonu (Ivana) */
+    return '<div class="pay"><span class="pay__lead">' + esc(lead) + '</span><span class="pay__its">' + CT.pay.map(function (p) { return '<span class="pay__it">' + ICO[p[0]] + esc(p[1]) + '</span>'; }).join('') + '</span></div>';
   }
   C.payHTML = payHTML;
 
   /* ---------- ceník pod průvodcem ---------- */
   function ratesHTML() {
-    var F = PR.frequencies;
-    var matrix = '<table class="rtab"><caption>Ceník <small>Kč za hodinu práce</small></caption><thead>' +
-      '<tr><th scope="col" rowspan="2">Znečištění</th><th scope="colgroup" colspan="3" class="rtab__grp">Běžný úklid</th><th scope="col" rowspan="2" class="rtab__gen">Generální úklid</th></tr>' +
-      '<tr>' + F.map(function (f) { return '<th scope="col">' + esc(f.label) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      PR.levels.map(function (l) {
-        return '<tr><th scope="row">' + esc(l.row) + '<small>' + esc(l.regularText) + '</small></th>' +
-          F.map(function (f) { return '<td>' + C.fmt(l.regular[f.id]) + '</td>'; }).join('') + '<td class="rtab__gen">' + C.fmt(l.general) + '</td></tr>';
-      }).join('') + '</tbody></table>';
+    var F = PR.frequencies, LV = PR.levels;
+    /* v14: řádky = druh a četnost úklidu, sloupce = znečištění. Dlouhé popisky jsou v řádcích, kde je na telefonu
+       místo, nahoře jen tři krátké sloupce. Běžný úklid má nadpis nad svými třemi řádky, generální je jeden řádek. */
+    var matrix = '<table class="rtab"><caption>Ceník <small>Kč za hodinu práce</small></caption>' +
+      '<thead><tr><td class="rtab__corner"></td>' + LV.map(function (l) { return '<th scope="col">' + esc(l.row) + ' znečištění</th>'; }).join('') + '</tr></thead>' +
+      '<tbody><tr class="rtab__h"><th scope="rowgroup" colspan="' + (LV.length + 1) + '">Běžný úklid</th></tr>' +
+      F.map(function (f, i) { return '<tr class="rtab__f' + (i === F.length - 1 ? ' is-last' : '') + '"><th scope="row">' + esc(f.label) + '</th>' + LV.map(function (l) { return '<td>' + C.fmt(l.regular[f.id]) + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '<tr class="rtab__gen"><th scope="row">Generální úklid</th>' + LV.map(function (l) { return '<td>' + C.fmt(l.general) + '</td>'; }).join('') + '</tr></tbody></table>' +
+      '<dl class="rtab__key">' + LV.map(function (l) { return '<div><dt>' + esc(l.row) + ' znečištění</dt><dd>' + esc(l.regularText) + '</dd></div>'; }).join('') + '</dl>';
     var time = '<table><caption>Kolik času to zabere</caption><thead><tr><th scope="col">Byt nebo dům</th><th scope="col">Běžný</th><th scope="col">Generální</th></tr></thead><tbody>' +
       PR.sizes.map(function (z) { return '<tr><th scope="row">' + esc(z.label) + (z.hint ? '<small>' + esc(z.hint) + '</small>' : '') + '</th><td>' + span(z.regular) + '</td><td>' + span(z.general) + '</td></tr>'; }).join('') + '</tbody></table>';
     var travel = '<table><caption>Doprava</caption><thead><tr><th scope="col">Kam</th><th scope="col">Cena</th></tr></thead><tbody>' +

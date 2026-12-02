@@ -63,7 +63,7 @@
     }
     host.innerHTML = '<div class="wrap"><div class="gear__head"><p class="label" data-rv>' + esc(G.label) + '</p>' + h2('vybaveni-t', G.title) + '<p class="lead" data-rv>' + esc(G.lead) + '</p></div>' +
       '<div class="gear__list">' + G.items.map(card).join('') + '</div>' +
-      '<a class="link gear__more" href="#prostredky" data-rv>' + esc(G.more) + ' <i></i></a></div>';
+      '<a class="link gear__more" href="#prostredky" data-rv>' + esc(G.more) + '</a></div>';
     /* animace při příjezdu do záběru: fotka, odlesk, linky, popisky, počítadla */
     var cards = C.$$('.gc', host);
     function count(el) {
@@ -107,7 +107,7 @@
       '<div class="svc">' + item(S.regular) + item(S.general) + '</div>' +
       '<p class="svc__note" data-rv>' + esc(S.note) + '</p>' +
       '<div data-rv>' + C.payHTML('Platba až po úklidu') + '</div>' +
-      '<div class="services__more" data-rv><a class="link" href="#rozsah">Co přesně uděláme <i></i></a><a class="link" href="#cenik">Celý ceník <i></i></a><a class="link" href="#rezervace">' + esc(P.hero.cta) + ' <i></i></a></div></div>';
+      '<div class="services__more" data-rv><a class="link" href="#rozsah">Co přesně uděláme</a><a class="link" href="#cenik">Celý ceník</a><a class="link" href="#rezervace">' + esc(P.hero.cta) + '</a></div></div>';
   })();
 
   /* ================= ROZSAH: přepínač běžný / generální (řádky se nikam nepřesouvají) ================= */
@@ -160,7 +160,7 @@
       '<div class="storno__axis" aria-hidden="true">' + X.axis.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
       '<p class="storno__more">' + esc(X.more) + '</p></div>' +
       '<div class="rules__list" data-rv style="--d:120ms">' + R.items.map(function (it) { return '<div><h3>' + esc(it.title) + '</h3><p>' + esc(it.text) + '</p></div>'; }).join('') +
-      '<p class="rules__links"><a class="link" href="podminky.html">Obchodní podmínky <i></i></a><a class="link" href="podminky.html#odstoupeni">Odstoupení od smlouvy <i></i></a><a class="link" href="osobni-udaje.html">Osobní údaje <i></i></a></p></div></div></div>';
+      '<p class="rules__links"><a class="link" href="podminky.html">Obchodní podmínky</a><a class="link" href="podminky.html#odstoupeni">Odstoupení od smlouvy</a><a class="link" href="osobni-udaje.html">Osobní údaje</a></p></div></div></div>';
   })();
 
   /* ================= KONTAKT ================= */

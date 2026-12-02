@@ -34,7 +34,7 @@
     var ul = C.$('.revs__list', host), next = list.slice(shown, shown + (R.per || 6));
     ul.insertAdjacentHTML('beforeend', next.map(item).join('')); shown += next.length;
     var rest = list.length - shown, mb = C.$('.revs__more', host);
-    mb.hidden = rest <= 0; if (rest > 0) C.$('[data-rev-more]', host).innerHTML = 'Další recenze (' + rest + ') <i></i>';
+    mb.hidden = rest <= 0; if (rest > 0) C.$('[data-rev-more]', host).innerHTML = 'Další recenze (' + rest + ')';
     /* dlouhá recenze se zkrátí na pár řádků a jde rozbalit */
     C.$$('.rev__text.is-clamp', ul).forEach(function (q) {
       if (q._chk) return; q._chk = true;

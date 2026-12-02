@@ -98,10 +98,7 @@ ul, ol { padding: 0; list-style: none; }
   transition: background-size .35s var(--e-out);
 }
 @media (hover: hover) { .link:hover { background-size: 0 1px; background-position: 100% calc(100% - 10px); } }
-.link i { display: inline-block; width: 18px; height: 1px; background: currentColor; position: relative; }
-.link i::after { content: ''; position: absolute; right: 0; top: -3px; width: 7px; height: 7px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(45deg); }
-.link--down i { width: 1px; height: 16px; }
-.link--down i::after { right: -3px; top: auto; bottom: 0; transform: rotate(135deg); }
+/* v15: odkazy bez šipek, jen podtržený text (Johnny: šipky působí jako AI) */
 
 /* ---------- hlavička ---------- */
 .hdr {
@@ -154,7 +151,7 @@ ul, ol { padding: 0; list-style: none; }
 .svc__rates { margin-top: 34px; border-top: 1px solid var(--line); }
 .svc__rates div { display: flex; justify-content: space-between; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--line); font-size: .98rem; }
 .svc__rates dd { font-variant-numeric: tabular-nums; font-weight: 500; }
-.services__more { margin-top: 44px; display: flex; gap: 28px; flex-wrap: wrap; }
+.services__more { margin-top: 44px; display: flex; gap: 4px 28px; flex-wrap: wrap; }
 
 /* ---------- 5 · rozsah ---------- */
 .scope { background: var(--white); }

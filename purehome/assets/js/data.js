@@ -1,5 +1,6 @@
-/* PURE HOME Ostrava · web v14 od MALUS/01, ostrá verze pro purehomeostrava.cz
+/* PURE HOME Ostrava · web v15 od MALUS/01, ostrá verze pro purehomeostrava.cz
    v14 (2. 12. 2026): oprava poskakování stránky v Androidu, přehlednější ceník, platby vedle sebe, recenze.
+   v15 (2. 12. 2026): odkazy bez šipek, jen podtržený text.
    Veškerý obsah webu je tady. Stránky se z těchto dat vykreslují,
    takže úprava ceny, textu nebo kontaktu se dělá jen v tomto souboru.
    Právní texty (obchodní podmínky, poučení, formulář, osobní údaje) jsou v legal.js.
@@ -10,6 +11,7 @@
    K DOPLNĚNÍ před spuštěním:
    - booking.endpoint: zapojeno 2. 12. 2026 na Ivanin Kalendář Google „PURE HOME – úklidy“ (kalendar-google/NAVOD.md)
    - contact.facebookUrl: odkaz na stránku PureHome Ostrava na Facebooku (do té doby jen název)
+   - recenze (v14): před nahráním webu aktualizovat skript v Ivanině Google účtu (kalendar-google/NAVOD.md, část 1b)
 */
 window.PH = {
   brand: {

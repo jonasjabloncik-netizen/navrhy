@@ -150,7 +150,7 @@
         (ph.chips ? '<div class="st__chips"><span class="st__chips-l">' + C.esc(ph.chipsLabel || 'Co vyfotit') + '</span><ul>' + ph.chips.map(function (c) { return '<li>' + C.esc(c) + '</li>'; }).join('') + '</ul></div>' : '') +
         (ph.photos ? '<div class="st__cta"><a class="btn btn--ghost" href="#rezervace">Vybrat termín</a></div>' : '') +
         (ph.tasks ? '<ul class="st__tasks">' + ph.tasks.map(function (t, k) { return '<li style="--k:' + k + '">' + CK + '<span>' + C.esc(t) + '</span></li>'; }).join('') + '</ul>' : '') +
-        (ph.cta ? '<div class="st__cta"><a class="btn" href="#rezervace">' + C.esc(P.hero.cta) + '</a><a class="link" href="#iva">Poznat Ivanu <i></i></a></div>' : '') + '</div></div>';
+        (ph.cta ? '<div class="st__cta"><a class="btn" href="#rezervace">' + C.esc(P.hero.cta) + '</a><a class="link" href="#iva">Poznat Ivanu</a></div>' : '') + '</div></div>';
     }).join('');
   var stEls = C.$$('.st', storyHost), tl = C.$('.tl', storyHost), tlFill = C.$('.tl__fill', storyHost), tlItems = C.$$('.tl li', storyHost), tlBars = C.$$('.tl__bar i', storyHost);
 

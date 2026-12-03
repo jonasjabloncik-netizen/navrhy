@@ -2,7 +2,8 @@
    Sekce se zveřejněnými recenzemi (průměr, seznam, odpovědi Ivany) a okno „Napsat recenzi“.
    Recenze se ukládají do Ivaniny Google tabulky přes stejný Apps Script jako rezervace (booking.js, PHB.reviews/review).
    Na web jde jen recenze, kterou Ivana ověří (uklízela u toho zákazníka) a zveřejní. Kontakt pro ověření se nikdy nezobrazí.
-   Sekce se ukáže, až bude zveřejněná aspoň jedna recenze. Okno jde otevřít odkudkoli odkazem #napsat-recenzi
+   Sekce je vidět vždy (v16): bez zveřejněné recenze výzva k napsání první, s recenzemi průměr a seznam.
+   Okno jde otevřít odkudkoli odkazem #napsat-recenzi
    (patička, odkaz nebo QR kód, který Ivana pošle zákazníkovi po úklidu). */
 (function (W, D) {
   'use strict';
@@ -42,11 +43,19 @@
       else q.classList.remove('is-clamp');
     });
   }
+  /* bez zveřejněné recenze: výzva k napsání první (vidí se hned při načtení stránky) */
+  function empty() {
+    host.innerHTML = '<div class="wrap revs__empty"><div class="revs__intro"><h2 class="h2" id="recenze-t" data-split>' + esc(R.emptyTitle) + '</h2>' +
+      '<p class="lead revs__lead" data-rv>' + esc(R.emptyLead) + '</p></div>' +
+      '<div class="revs__cta" data-rv><a class="btn" href="' + HASH + '">' + esc(R.formTitle) + '</a></div>' +
+      '<p class="revs__verify" data-rv><b>Jak recenze ověřujeme.</b> ' + esc(R.verify) + '</p></div>';
+    C.reveal(host);
+  }
   function render(j) {
     if (!host) return;
     isDemo = !!j.demo;
     list = (j.reviews || []).filter(function (r) { return r && r.r >= 1 && r.r <= 5 && r.t; });
-    if (!list.length) return;                        /* bez zveřejněné recenze zůstane sekce skrytá */
+    if (!list.length) return;                        /* bez zveřejněné recenze zůstane výzva */
     var sum = 0; list.forEach(function (r) { sum += r.r; });
     var avg = sum / list.length, avgT = avg.toFixed(1).replace('.', ',');
     var html = '<div class="wrap"><div class="revs__head"><h2 class="h2" id="recenze-t" data-split>' + esc(R.title) + '</h2>' +
@@ -56,10 +65,10 @@
       '<ul class="revs__list" data-rv></ul><div class="revs__more" hidden><button type="button" class="link" data-rev-more></button></div>' +
       '<div class="revs__foot" data-rv><p class="revs__verify"><b>Jak recenze ověřujeme.</b> ' + esc(R.verify) + '</p>' +
       '<a class="btn btn--ghost" href="' + HASH + '">' + esc(R.formTitle) + '</a></div></div>';
-    /* sekce přibude až po načtení: když už čtenář je pod ní (třeba přišel odkazem na #kontakt), obsah v obraze nesmí poskočit */
+    /* recenze přibudou až po načtení: když už čtenář je pod sekcí (třeba přišel odkazem na #rezervace), obsah v obraze nesmí poskočit */
     var nextSec = host.nextElementSibling, y0 = nextSec ? nextSec.getBoundingClientRect().top : 0, keep = nextSec && y0 < W.innerHeight * .5;
     H.style.overflowAnchor = 'none';
-    host.innerHTML = html; host.hidden = false; shown = 0; more();
+    host.innerHTML = html; shown = 0; more();
     if (keep) { var y1 = nextSec.getBoundingClientRect().top; if (Math.abs(y1 - y0) > 1) W.scrollBy(0, y1 - y0); }
     W.requestAnimationFrame(function () { H.style.overflowAnchor = ''; });
     C.reveal(host);
@@ -71,7 +80,8 @@
       var f = e.target.closest('[data-rev-full]');
       if (f) { var q = f.previousElementSibling; if (q) q.classList.remove('is-clamp'); f.remove(); }
     });
-    B.reviews().then(render).catch(function () {});   /* když se recenze nenačtou, sekce prostě není vidět */
+    empty();
+    B.reviews().then(render).catch(function () {});   /* když se recenze nenačtou, zůstane výzva k napsání */
   }
 
   /* ================= OKNO „NAPSAT RECENZI“ ================= */

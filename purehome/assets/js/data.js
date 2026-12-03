@@ -1,6 +1,7 @@
-/* PURE HOME Ostrava · web v15 od MALUS/01, ostrá verze pro purehomeostrava.cz
+/* PURE HOME Ostrava · web v16 od MALUS/01, ostrá verze pro purehomeostrava.cz
    v14 (2. 12. 2026): oprava poskakování stránky v Androidu, přehlednější ceník, platby vedle sebe, recenze.
    v15 (2. 12. 2026): odkazy bez šipek, jen podtržený text.
+   v16 (3. 12. 2026): recenze jsou vidět vždy (pod Ivanou, v menu), schvalování recenzí na stránce recenze-schvalit.
    Veškerý obsah webu je tady. Stránky se z těchto dat vykreslují,
    takže úprava ceny, textu nebo kontaktu se dělá jen v tomto souboru.
    Právní texty (obchodní podmínky, poučení, formulář, osobní údaje) jsou v legal.js.
@@ -51,6 +52,7 @@ window.PH = {
   nav: [
     { id: 'den', label: 'Jak to probíhá' },
     { id: 'iva', label: 'Ivana' },
+    { id: 'recenze', label: 'Recenze' },
     { id: 'sluzby', label: 'Služby' },
     { id: 'rozsah', label: 'Co uděláme' },
     { id: 'rezervace', label: 'Rezervace' },
@@ -307,10 +309,12 @@ window.PH = {
   /* v14: recenze. Zákazník napíše recenzi na webu (okno „Napsat recenzi“, odkaz purehomeostrava.cz/#napsat-recenzi),
      Ivaně přijde e-mail s tlačítkem Zveřejnit a recenze se uloží do její Google tabulky „PURE HOME – recenze“.
      Na web jde jen recenze, kterou Ivana ověří a zveřejní. Ivana tam může vkládat i recenze, které dostala jinak
-     (se souhlasem zákazníka). Sekce se na webu ukáže, až bude zveřejněná aspoň jedna recenze.
+     (se souhlasem zákazníka). Sekce je vidět vždy: bez zveřejněné recenze ukazuje výzvu k napsání první (v16, Johnny).
      Text „verify“ vyžaduje zákon o ochraně spotřebitele (§ 5a odst. 5): u recenzí musí být napsané, jak se ověřují. */
   reviews: {
     title: 'Co říkají zákazníci.',
+    emptyTitle: 'Uklízela u vás Ivana?',
+    emptyLead: 'Napište, jak jste byli spokojení. Vaše recenze se tady ukáže, jakmile Ivana ověří, že u vás opravdu uklízela.',
     verify: 'Recenzi může napsat jen zákazník, u kterého Ivana uklízela. Než ji zveřejní, ověří podle svých rezervací jméno a kontakt. Zveřejňuje kladné i kritické recenze a jejich text neupravuje. Nezveřejní jen recenzi, kterou nejde ověřit, nebo takovou, která obsahuje vulgarity či osobní údaje jiných lidí.',
     per: 6,                                    /* kolik recenzí je vidět hned, další po kliknutí */
     formTitle: 'Napsat recenzi',

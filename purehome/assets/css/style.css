@@ -1185,7 +1185,13 @@ ul, ol { padding: 0; list-style: none; }
 @media (max-width: 340px) { .pay__its { flex-wrap: wrap; } }
 
 /* ---------- v14 · recenze ---------- */
-.revs { background: var(--paper); }
+.revs { background: var(--white); }   /* v16: sekce stojí mezi Ivanou a službami (obě na papíru) */
+/* v16: bez zveřejněné recenze výzva k napsání první */
+.revs__empty { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 28px 64px; }
+.revs__intro .h2 { max-width: 12em; }
+.revs__lead { margin-top: 22px; }
+.revs__cta { padding-bottom: 4px; }
+.revs__empty .revs__verify { grid-column: 1 / -1; margin-top: clamp(16px, 2.6vw, 32px); padding-top: 24px; border-top: 1px solid var(--line); }
 .revs[hidden] { display: none; }
 .revs__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px 56px; flex-wrap: wrap; }
 .revs__head .h2 { max-width: 11em; }
@@ -1249,4 +1255,31 @@ ul, ol { padding: 0; list-style: none; }
   .sheet--rev .sheet__actions .btn { flex: 1; }
   .revs__sum .num { font-size: 4.2rem; }
   .revs__foot .btn { width: 100%; }
+  .revs__empty { grid-template-columns: minmax(0, 1fr); }
+  .revs__cta .btn { width: 100%; }
 }
+
+/* ---------- v16 · schválení recenze (stránka pro Ivanu z e-mailu) ---------- */
+.page-mod { background: var(--paper); }
+.mod { max-width: 640px; margin: 0 auto; padding: 36px var(--pad) 72px; }
+.mod__logo { display: inline-block; }
+.mod__logo img { display: block; width: 170px; height: auto; }
+.mod__title { margin-top: 40px; font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 420; letter-spacing: -.03em; line-height: 1.05; }
+.mod__body { margin-top: 26px; display: grid; gap: 20px; }
+.mod__msg { font-size: 1rem; line-height: 1.55; color: var(--ink-2); }
+.mod__rev { display: grid; gap: 12px; padding: 22px 22px 18px; background: var(--white); border: 1px solid var(--line); }
+.mod__stars { font-size: 1.3rem; letter-spacing: .12em; }
+.mod__stars span { margin-left: 8px; font-size: .8rem; letter-spacing: 0; color: var(--ink-3); }
+.mod__text { margin: 0; font-size: 1.08rem; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.mod__who { font-size: .9rem; color: var(--ink-2); }
+.mod__who b { font-weight: 500; color: var(--ink); }
+.mod__contact { padding-top: 12px; border-top: 1px dashed var(--line-2); font-size: .9rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.mod__contact small { display: block; margin-top: 2px; font-size: .78rem; color: var(--ink-3); }
+.mod__state { font-weight: 500; }
+.mod__act { display: flex; flex-wrap: wrap; gap: 10px; }
+.mod__del { color: var(--malina); border-color: rgba(158, 43, 85, .45); }
+.mod__note { min-height: 1.4em; font-weight: 500; }
+.mod__reply { display: grid; gap: 10px; padding-top: 20px; border-top: 1px solid var(--line); }
+.mod__hint { font-size: .86rem; line-height: 1.5; color: var(--ink-3); }
+.mod__links a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) { .mod__act .btn { flex: 1 1 100%; } }

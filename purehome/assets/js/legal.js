@@ -5,6 +5,7 @@
    Účinnost podmínek od 7. 12. 2026 (Ivana, 26. 11. 2026).
    V osobních údajích jsou konkrétní poskytovatelé a věta o cookies popsané podle toho, jak web funguje.
    v14: oddíl Recenze v osobních údajích (nový, Ivana ho má schválit), Tabulky Google mezi poskytovateli.
+   v17: fotky z rezervace (přílohy e-mailu), vyhledávání adresy (Photon, komoot) a hosting Cloudflare. Ivana má schválit.
 */
 window.PH_LEGAL = {
   /* Obchodní podmínky + poučení + vzorový formulář jsou na jedné stránce (podminky.html) */
@@ -77,7 +78,7 @@ window.PH_LEGAL = {
     title: 'Informace o zpracování osobních údajů',
     sections: [
       { id: 'udaje', title: 'Jaké údaje zpracovávám a proč', items: [
-        'Pro vyřízení poptávek, sjednání a poskytování úklidových služeb zpracovávám podle potřeby jméno, telefon, e-mail, adresu úklidu, obsah komunikace a informace o objednávce.',
+        'Pro vyřízení poptávek, sjednání a poskytování úklidových služeb zpracovávám podle potřeby jméno, telefon, e-mail, adresu úklidu, obsah komunikace, informace o objednávce a fotky prostor, které mi pošlete k nacenění.',
         'Pro platby, vedení evidence a plnění zákonných povinností zpracovávám také údaje o provedených službách a platbách.',
         'Právním základem je jednání o uzavření smlouvy a její plnění, splnění zákonných povinností a v odůvodněných případech oprávněný zájem na ochraně práv a řešení případných sporů.'
       ] },
@@ -87,7 +88,7 @@ window.PH_LEGAL = {
       ] },
       { id: 'pristup', title: 'Kdo může mít k údajům přístup', items: [
         'Údaje mohou být v nezbytném rozsahu zpracovávány poskytovateli e-mailu, webhostingu, formuláře a dalších používaných technických služeb, případně účetnímu nebo odbornému poradci.',
-        { label: 'Konkrétní poskytovatelé:', text: 'Google (e-mailová schránka Gmail, Kalendář Google, kam se zapisují rezervace z webu, a Tabulky Google, kam se ukládají recenze), WhatsApp (Meta), pokud mi napíšete přes WhatsApp, a hosting webu.' }
+        { label: 'Konkrétní poskytovatelé:', text: 'Google (e-mailová schránka Gmail, kam chodí rezervace i s fotkami, Kalendář Google, kam se zapisují rezervace z webu, a Tabulky Google, kam se ukládají recenze), komoot GmbH, Německo (služba Photon, která podle napsaného textu vyhledá adresu úklidu kvůli výpočtu dopravy), WhatsApp (Meta), pokud mi napíšete přes WhatsApp, a Cloudflare (hosting webu).' }
       ] },
       /* v14: recenze z webu */
       { id: 'recenze', title: 'Recenze', items: [
@@ -102,7 +103,7 @@ window.PH_LEGAL = {
         'Osobní údaje nepoužívám k zasílání nevyžádaných reklamních sdělení ani k automatizovanému rozhodování.'
       ] },
       { id: 'cookies', title: 'Webové technologie a cookies', items: [
-        { text: 'Tento web nepoužívá cookies ani analytické a reklamní nástroje. V prohlížeči si po dobu návštěvy pamatuje jen to, že jste už viděli úvodní animaci. Údaje z rezervace (jméno, telefon, případně e-mail a adresa, termín a podrobnosti úklidu) se odešlou do mého Kalendáře Google, až když rezervaci sami odešlete. Recenze se odešle do mé tabulky Google, až když ji sami odešlete. Fotky web nikam nenahrává, posíláte je sami e-mailem nebo přes WhatsApp.' }
+        { text: 'Tento web nepoužívá cookies ani analytické a reklamní nástroje. V prohlížeči si po dobu návštěvy pamatuje jen to, že jste už viděli úvodní animaci. Údaje z rezervace (jméno, telefon, případně e-mail a adresa, termín a podrobnosti úklidu) se odešlou do mého Kalendáře Google, až když rezervaci sami odešlete. Recenze se odešle do mé tabulky Google, až když ji sami odešlete. Fotky, které v rezervaci přidáte, se ve vašem prohlížeči zmenší (přitom se z nich odstraní i údaje o poloze) a odešlou se mi e-mailem spolu s rezervací. Fotky slouží jen k nacenění úklidu a mažu je spolu s neuskutečněnou poptávkou. Když v rezervaci píšete adresu, posílá se napsaný text službě Photon (komoot), aby našla adresu a spočítala vzdálenost od hranice Ostravy. Mapa je z otevřených dat OpenStreetMap a načítá se přímo z tohoto webu.' }
       ] }
     ]
   }

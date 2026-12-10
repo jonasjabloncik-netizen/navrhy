@@ -81,11 +81,12 @@
     if (!c || p.countrycode !== 'CZ') return null;
     var t = p.type, city = p.city || (t === 'city' ? p.name : '') || p.locality || p.county || '', dist = p.district && p.district !== city ? p.district : '';
     var main, sub;
-    if (t === 'house' || (p.housenumber && p.street)) { main = (p.street || p.name || p.locality || city) + ' ' + hn(p.housenumber); sub = [dist, city].filter(Boolean).join(', '); }
-    else if (t === 'street') { main = p.name; sub = [dist, city].filter(Boolean).join(', '); }
+    if (p.housenumber) { main = [p.street || p.locality || p.name || city, hn(p.housenumber)].filter(Boolean).join(' '); sub = [dist, city].filter(Boolean).join(', '); }
+    else if (t === 'house' || t === 'street') { main = p.street || p.name; sub = [dist, city].filter(Boolean).join(', '); }   /* bez čísla domu: jen ulice */
     else if (t === 'city' || t === 'district' || t === 'locality') { main = p.name; sub = t === 'city' ? (p.county || '') : city; }
     else return null;
     if (!main) return null;
+    main = String(main).replace(/\s+/g, ' ').trim();
     return { main: main, sub: sub, label: main + (sub ? ', ' + sub : ''), lat: c[1], lon: c[0], city: city, district: dist, house: !!p.housenumber };
   }
   function search(q, signal) {

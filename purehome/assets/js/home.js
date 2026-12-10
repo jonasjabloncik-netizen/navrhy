@@ -15,12 +15,11 @@
 
   /* ================= IVANA ================= */
   (function () {
-    var I = P.iva, ph = I.photo, sg = I.sig;
+    var I = P.iva, ph = I.photo;
     r('iva').innerHTML = '<div class="wrap"><div class="iva__grid">' +
       '<div class="iva__head"><p class="label" data-rv>Kdo k vám přijde</p><h2 class="iva__name" id="iva-t" data-rv>' + esc(I.name) + '</h2><p class="iva__role" data-rv>' + esc(I.role) + '</p></div>' +
       '<figure class="iva__photo" data-rv><img src="' + ph.src + '" srcset="' + ph.srcset + '" sizes="(max-width: 820px) 92vw, 40vw" width="' + ph.w + '" height="' + ph.h + '" alt="' + esc(ph.alt) + '" loading="lazy" decoding="async"></figure>' +
       '<div class="iva__body"><div class="iva__letter" data-rv>' + I.letter.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
-      '<div class="sig" data-rv><img src="' + sg.src + '" width="' + sg.w + '" height="' + sg.h + '" alt="' + esc(sg.alt) + '" loading="lazy" decoding="async"></div>' +
       '<dl class="iva__facts" data-rv>' + I.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       '<p class="iva__team" data-rv>' + esc(I.team) + '</p></div></div></div>';
     /* fotka se stáhne a dekóduje s předstihem, aby se opona neotevřela nad prázdným místem */
@@ -103,7 +102,7 @@
         '<dl class="svc__rates">' + x.rates.map(function (rt) { return '<div><dt>' + esc(rt[0]) + '</dt><dd>' + kc(rt[1]) + '/h</dd></div>'; }).join('') + '</dl>' +
         (x.note ? '<p class="svc__small">' + esc(x.note) + '</p>' : '') + '</article>';
     }
-    r('services').innerHTML = '<div class="wrap">' + h2('sluzby-t', S.title) +
+    r('services').innerHTML = '<div class="wrap">' + (S.label ? '<p class="label services__label" data-rv>' + esc(S.label) + '</p>' : '') + h2('sluzby-t', S.title) +
       '<div class="svc">' + item(S.regular) + item(S.general) + '</div>' +
       '<p class="svc__note" data-rv>' + esc(S.note) + '</p>' +
       '<div data-rv>' + C.payHTML('Platba až po úklidu') + '</div>' +
@@ -176,7 +175,7 @@
       row('Facebook', C.fb()) +
       row('Pracovní doba', '<ul class="hours">' + CT.hours.map(function (h) { return '<li><span>' + esc(h[0]) + '</span><span>' + esc(h[1]) + '</span></li>'; }).join('') + '</ul>') +
       row('Platba', esc(CT.payment)) +
-      row('Kde uklízí', esc(CT.area)) + '</dl></div></div>';
+      row('Kde uklízí', esc(CT.areaLong || CT.area)) + '</dl></div></div>';
   })();
 
   /* ================= PATIČKA A LIŠTA ================= */
@@ -185,15 +184,14 @@
   var bar = r('mbar');
   bar.innerHTML = '<a class="btn" href="#rezervace">' + esc(P.hero.cta) + '</a><a class="btn btn--ghost" href="' + tel(CT.phone) + '">Zavolat</a>';
   bar.hidden = false;
+  /* v17: lišta s rezervací je na telefonu vidět hned po prvním posunu (úvod je jen logo a věta, bez tlačítek).
+     Schová se v rezervaci, kde má průvodce vlastní tlačítka dole, a v otevřeném menu. */
   (function () {
-    var day = $('.day'), order = r('order'), dayEnd = 0, oTop = 0, oBot = 0, on = null;
+    var order = r('order'), wiz = $('.wiz', order), oTop = 0, oBot = 0, on = null;
     C.Scroll.watch({
-      measure: function (y) {
-        dayEnd = day ? day.getBoundingClientRect().top + y + day.offsetHeight : 0;
-        var o = order.getBoundingClientRect(); oTop = o.top + y; oBot = o.bottom + y;
-      },
+      measure: function (y) { var o = (wiz || order).getBoundingClientRect(); oTop = o.top + y; oBot = o.bottom + y; },
       fn: function (y, vh) {
-        var after = day ? y > dayEnd - vh * .9 : y > vh, inOrder = oTop - y < vh * .7 && oBot - y > vh * .3, v = after && !inOrder;
+        var inOrder = oTop - y < vh * .85 && oBot - y > vh * .15, v = y > 24 && !inOrder;
         if (v !== on) { on = v; bar.classList.toggle('is-on', v); }
       }
     });

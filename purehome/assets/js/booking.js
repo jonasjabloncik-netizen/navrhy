@@ -1,4 +1,4 @@
-/* PURE HOME v9 · volné termíny a rezervace
+/* PURE HOME v17 · volné termíny a rezervace
    Živý režim: v data.js je booking.endpoint = adresa webové aplikace Google Apps Script,
    která čte a zapisuje Ivanin Kalendář Google (kód a návod: kalendar-google/).
    Ukázkový režim (endpoint je prázdný): obsazenost je vymyšlená a rezervace se uloží jen v tomto
@@ -64,7 +64,8 @@
         });
       }
       /* text/plain: bez předběžného dotazu prohlížeče, Apps Script to přijme jako tělo požadavku */
-      return timed(B.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }, 20000);
+      /* v17: s fotkami je požadavek větší (zmenšené JPEG, do zhruba 3 MB), proto delší čas */
+      return timed(B.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }, data.photos && data.photos.length ? 90000 : 20000);
     },
     /* jen v ukázce: smaže rezervace uložené v tomto prohlížeči */
     reset: function () { try { W.localStorage.removeItem(KEY); } catch (e) {} pending = null; },

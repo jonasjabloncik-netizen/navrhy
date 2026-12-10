@@ -1,10 +1,11 @@
-/* PURE HOME v9 · rezervace úklidu
+/* PURE HOME v17 · rezervace úklidu
    Průvodce po krocích: druh, četnost, velikost domova (odhad času na ciferníku podle Ivaniných časů),
-   znečištění (sazba podle četnosti a znečištění), doplňky, místo (vzdálenost od hranice Ostravy),
-   termín v kalendáři s obsazeností (dopoledne / odpoledne, delší úklid celý den; v neděli zavřeno,
-   v sobotu +25 % z celkové ceny) a kontakt. Vedle se živě skládá lístek s cenou.
+   znečištění (sazba podle četnosti a znečištění), doplňky, fotky, místo (adresa na mapě, doprava se spočítá
+   sama podle vzdálenosti od hranice Ostravy), termín v kalendáři s obsazeností (dopoledne / odpoledne,
+   delší úklid celý den; v neděli zavřeno, v sobotu +25 % z celkové ceny) a kontakt. Vedle se živě skládá lístek s cenou.
    Odeslání jde přes booking.js: v živém režimu do Ivanina Kalendáře Google, v ukázce jen do prohlížeče.
-   Fotky zákazník pošle po rezervaci sám (sdílením, přes WhatsApp nebo e-mailem). */
+   v17: fotky se přidají přímo v průvodci, zmenší se v prohlížeči a odejdou s rezervací (Ivaně přijdou v e-mailu).
+   Na telefonu je každý krok na jednu obrazovku a tlačítka Zpět a Pokračovat jsou vždy vidět dole. */
 (function (W, D) {
   'use strict';
   var C = W.PHC, P = W.PH, B = W.PHB, esc = C.esc, kc = C.kc;
@@ -12,8 +13,8 @@
   var PR = P.pricing, CT = P.contact, BK = P.booking;
 
   function fresh() {
-    var c = { type: null, freq: null, size: null, hours: PR.hourly.start, level: null, addons: {}, travel: null, town: '',
-      date: null, part: null, noSlot: false, f: { name: '', phone: '', email: '', address: '', note: '', web: '' }, t0: 0 };
+    var c = { type: null, freq: null, size: null, hours: PR.hourly.start, level: null, addons: {}, travel: null, town: '', addr: null, km: null, manual: false,
+      photos: [], date: null, part: null, noSlot: false, f: { name: '', phone: '', email: '', address: '', note: '', web: '' }, t0: 0 };
     PR.addons.forEach(function (a) { c.addons[a.id] = { on: false, hours: 1 }; });
     return c;
   }
@@ -62,7 +63,6 @@
   }
 
   /* ---------- obsah kroků ---------- */
-  var CITY = 34, RINGS = [['t10', '10 km', 72], ['t20', '20 km', 106]], RAD = { t0: CITY, t10: 72, t20: 106, t99: 122 };   /* uprostřed je celá Ostrava, kruhy jsou vzdálenost od její hranice */
   function choice(k, v, title, sub, extra, cls) {
     return '<button type="button" class="choice ' + (cls || '') + '" data-k="' + k + '" data-v="' + v + '" aria-pressed="false"><b>' + title + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + (extra ? '<small>' + extra + '</small>' : '') + '</button>';
   }
@@ -77,31 +77,40 @@
     '<g class="dial__knob"><circle cx="115" cy="20" r="11" fill="#121214"/><circle cx="115" cy="20" r="4" fill="#F6F4F0"/></g></svg>' +
     '<div class="dial__val"><span class="num" data-h>3</span><small data-hw>hodiny</small></div></div>' +
     '<div class="dial__side"><p class="dial__est" data-est>Vyberte velikost a čas odhadneme.</p><div class="dial__btns"><button type="button" data-d="-1" aria-label="Méně času">−</button><button type="button" data-d="1" aria-label="Více času">+</button></div></div></div>';
-  var L0 = PR.levels[0];
+  var L0 = PR.levels[0], MORE = 4, MAXPH = 8;
   var STEPS = {
-    type: '<h3 class="ws__title">Jaký úklid potřebujete?</h3><p class="ws__hint">Generální úklid obsahuje všechno z běžného a jde víc do hloubky.</p><div class="choices choices--2">' +
+    type: '<h3 class="ws__title">Jaký úklid potřebujete?</h3><div class="choices choices--2">' +
       choice('type', 'regular', 'Běžný úklid', 'Udržíme domácnost v pořádku. Pravidelně, nebo jednorázově.', 'od ' + kc(L0.regular.weekly) + '/h', 'choice--big') +
       choice('type', 'general', 'Generální úklid', 'Do hloubky a do detailu, včetně dveří, lišt, parapetů a horních ploch skříní.', 'od ' + kc(L0.general) + '/h', 'choice--big') + '</div>',
-    freq: '<h3 class="ws__title">Jak často?</h3><p class="ws__hint">Pravidelný úklid vychází levněji. Ceny platí při běžném znečištění.</p><div class="choices">' +
+    freq: '<h3 class="ws__title">Jak často?</h3><p class="ws__hint">Pravidelný úklid vychází levněji. Ceny jsou za hodinu práce.</p><div class="choices">' +
       PR.frequencies.map(function (f) { return choice('freq', f.id, esc(f.label), '', kc(L0.regular[f.id]) + '/h'); }).join('') + '</div>',
-    size: '<h3 class="ws__title">Jak velký je váš domov?</h3><p class="ws__hint">Podle velikosti odhadneme, jak dlouho bude úklid trvat. Časy jsou orientační pro jednu uklízečku, platí se skutečně odpracovaný čas.</p>' +
+    size: '<h3 class="ws__title">Jak velký je váš domov?</h3><p class="ws__hint">Podle velikosti odhadneme, jak dlouho bude úklid trvat.</p>' +
       '<div class="sizes"><div class="choices">' + PR.sizes.map(function (z) { return choice('size', z.id, esc(z.label), z.hint ? esc(z.hint) : '', '<em data-sz="' + z.id + '"></em>'); }).join('') + '</div>' + DIAL + '</div>',
-    level: '<h3 class="ws__title">Jak moc je potřeba uklidit?</h3><p class="ws__hint">Odhadněte to sami. Ivana míru znečištění potvrdí podle fotek.</p><div class="choices choices--3">' +
+    level: '<h3 class="ws__title">Jak moc je potřeba uklidit?</h3><p class="ws__hint">Odhadněte to sami, Ivana to potvrdí podle fotek.</p><div class="choices choices--3">' +
       PR.levels.map(function (l) { return choice('level', l.id, esc(l.label), '<i data-lt="' + l.id + '">' + esc(l.regularText) + '</i>', '<em data-lr="' + l.id + '"></em>'); }).join('') + '</div>',
-    extra: '<h3 class="ws__title">Něco navíc?</h3><p class="ws__hint">Doplňkové služby se dělají k hlavnímu úklidu. Klidně přeskočte.</p><div class="toggles">' +
-      PR.addons.map(function (a) {
+    /* v17: na telefonu jsou vidět první čtyři doplňky, další po klepnutí na Zobrazit další (vybrané zůstanou vidět) */
+    extra: '<h3 class="ws__title">Něco navíc?</h3><p class="ws__hint">Doplňky k hlavnímu úklidu, klidně přeskočte.</p><div class="toggles">' +
+      PR.addons.map(function (a, i) {
         var pr = a.unit === 'fixed' ? '+ ' + kc(a.price) : a.unit === 'from' ? 'od ' + kc(a.price) : a.unit === 'hour' ? kc(a.price) + '/h' : 'individuálně';
-        return '<div class="tg" role="button" tabindex="0" aria-pressed="false" data-a="' + a.id + '"><b>' + esc(a.label) + '</b><span>' + pr + '</span>' + (a.note ? '<small>' + esc(a.note) + '</small>' : '') +
+        return '<div class="tg' + (i >= MORE ? ' tg--more' : '') + '" role="button" tabindex="0" aria-pressed="false" data-a="' + a.id + '"><b>' + esc(a.label) + '</b><span>' + pr + '</span>' + (a.note ? '<small>' + esc(a.note) + '</small>' : '') +
           (a.unit === 'hour' ? '<div class="tg__hrs">Odhad času <span><i data-d="-1" role="button" aria-label="Méně">−</i><output>1 h</output><i data-d="1" role="button" aria-label="Více">+</i></span></div>' : '') + '</div>';
-      }).join('') + '</div><p class="ws__no">' + esc(PR.addonsNo) + ' neděláme.</p>',
-    place: '<h3 class="ws__title">Kde se bude uklízet?</h3><p class="ws__hint">V Ostravě je doprava zdarma. Mimo Ostravu se platí podle vzdálenosti od hranice Ostravy, jedním směrem. Nevíte přesně? Vyberte přibližně, Ivana to upřesní.</p>' +
-      '<div class="place"><div class="rings"><svg viewBox="0 0 260 260" aria-hidden="true"><circle class="fillr" cx="130" cy="130" r="106"/>' +
-      RINGS.map(function (r) { return '<circle class="r" data-v="' + r[0] + '" cx="130" cy="130" r="' + r[2] + '"/><text x="130" y="' + (130 - r[2] - 5) + '" text-anchor="middle">' + r[1] + '</text>'; }).join('') +
-      '<circle class="city" cx="130" cy="130" r="' + CITY + '"/><text class="city__t" x="130" y="128" text-anchor="middle">Ostrava</text><text class="city__f" x="130" y="141" text-anchor="middle">zdarma</text></svg></div>' +
-      '<div class="zones">' + PR.travel.map(function (t) { return choice('travel', t.id, esc(t.pick), '', trPrice(t)); }).join('') +
-      '<p class="zones__note">' + esc(PR.parking.join(' ')) + '.</p></div></div>' +
-      '<label class="town"><span>Obec nebo městská část <em>(nepovinné)</em></span><input type="text" data-town maxlength="60" autocomplete="off" placeholder="např. Poruba, Hlučín, Mariánské Hory"></label>',
-    when: '<h3 class="ws__title">Kdy se vám to hodí?</h3><p class="ws__hint">V kalendáři vidíte volná dopoledne a odpoledne. V sobotu je příplatek ' + SAT + ' z celkové ceny, v neděli je zavřeno.</p>' +
+      }).join('') + '</div>' + (PR.addons.length > MORE ? '<button type="button" class="more-btn" data-more aria-expanded="false">Zobrazit další (' + (PR.addons.length - MORE) + ')</button>' : '') +
+      '<p class="ws__no">' + esc(PR.addonsNo) + ' neděláme.</p>',
+    /* v17: fotky přímo v rezervaci (Johnny: musí tam být). Zmenší se v prohlížeči a odejdou Ivaně s rezervací. */
+    photos: '<h3 class="ws__title">Pošlete Ivaně fotky.</h3><p class="ws__hint">Podle nich potvrdí rozsah a cenu. Stačí 5 až 8 fotek.</p>' +
+      '<p class="ph__what"><span>Co vyfotit</span> kuchyň, sporák, koupelnu, toaletu, podlahu a celkový pohled</p>' +
+      '<div class="ph__grid" data-photos><label class="ph__add"><input type="file" accept="image/*" multiple data-file><i aria-hidden="true"></i><span>Přidat fotky</span></label></div>' +
+      '<p class="ph__count" data-pcount aria-live="polite"></p>',
+    /* v17: adresa s našeptávačem, mapa s pásmy a cena dopravy se spočítá sama (Johnny: ať to zákazník nepočítá) */
+    place: '<h3 class="ws__title">Kde se bude uklízet?</h3>' +
+      '<div class="addr"><label class="sr" for="addrIn">Adresa úklidu</label><input id="addrIn" class="addr__in" type="text" data-addr role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList"' +
+      ' autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" maxlength="160" placeholder="Ulice a číslo domu, obec">' +
+      '<ul class="addr__list" id="addrList" role="listbox" aria-label="Nalezené adresy" hidden></ul><p class="addr__state" data-addrstate aria-live="polite"></p></div>' +
+      '<div class="place2"><div class="map" data-map></div><div class="place2__res"><div data-placeres aria-live="polite"></div>' +
+      '<div class="zones" data-zones hidden><p class="zones__t">Vyberte vzdálenost od hranice Ostravy:</p>' + PR.travel.map(function (t) { return choice('travel', t.id, esc(t.pick), '', trPrice(t)); }).join('') + '</div>' +
+      '<p class="place2__note">Vzdálenost se počítá vzdušnou čarou od hranice Ostravy. ' + esc(PR.parking.join(' ')) + '.</p>' +
+      '<button type="button" class="place2__manual" data-manual>Adresu nemůžu najít</button><p class="map__osm">Mapa © přispěvatelé OpenStreetMap</p></div></div>',
+    when: '<h3 class="ws__title">Kdy se vám to hodí?</h3><p class="ws__hint ws__hint--desk">V kalendáři vidíte volná dopoledne a odpoledne. V sobotu je příplatek ' + SAT + ' z celkové ceny, v neděli je zavřeno.</p>' +
       '<div class="when2"><div class="cal" aria-label="Kalendář volných termínů"><div class="cal__head"><button type="button" data-m="-1" aria-label="Předchozí měsíc">‹</button><b data-month></b><button type="button" data-m="1" aria-label="Další měsíc">›</button></div>' +
       '<div class="cal__wd" aria-hidden="true"><span>po</span><span>út</span><span>st</span><span>čt</span><span>pá</span><span class="is-sat">so</span><span class="is-sun">ne</span></div>' +
       '<div class="cal__body"><div class="cal__grid" data-grid></div><div class="cal__state" data-calstate aria-live="polite"></div></div>' +
@@ -111,13 +120,13 @@
       '<div class="when2__side" data-side aria-live="polite"></div></div>',
     contact: '<h3 class="ws__title">Kam se vám Ivana ozve?</h3><p class="ws__hint">Zavolá nebo napíše a potvrdí termín i cenu.</p>' +
       '<div class="form">' + fld('name', 'Jméno a příjmení', 'text', 'name', true, 80) + fld('phone', 'Telefon', 'tel', 'tel', true, 30) +
-      fld('email', 'E-mail', 'email', 'email', false, 100) + fld('address', 'Adresa úklidu', 'text', 'street-address', false, 160, 'ulice a číslo, obec') +
-      '<label class="fld fld--full"><span>Poznámka <em>(nepovinné)</em></span><textarea data-f="note" rows="3" maxlength="1000" placeholder="např. zvíře doma, předání klíčů, parkování"></textarea></label>' +
+      fld('email', 'E-mail', 'email', 'email', false, 100) +
+      '<label class="fld fld--full"><span>Poznámka <em>(nepovinné)</em></span><textarea data-f="note" rows="2" maxlength="1000" placeholder="např. patro, zvonek, zvíře doma, předání klíčů"></textarea></label>' +
       '<label class="hp" aria-hidden="true">Nevyplňujte <input data-f="web" tabindex="-1" autocomplete="off"></label></div>' +
       '<div class="form__err" data-err role="alert" hidden></div>' +
       '<p class="form__legal">Údaje použije Ivana jen k domluvě a provedení úklidu, víc v <a href="osobni-udaje.html">informacích o zpracování osobních údajů</a>. Rezervace je nezávazná, smlouva vznikne až po potvrzení termínu a ceny.</p>'
   };
-  var ORDER = ['type', 'freq', 'size', 'level', 'extra', 'place', 'when', 'contact'];
+  var ORDER = ['type', 'freq', 'size', 'level', 'extra', 'photos', 'place', 'when', 'contact'];
 
   var STAMP = '<svg class="stamp" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="stampPath" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs>' +
     '<circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="100" cy="100" r="56" fill="none" stroke="currentColor" stroke-width="1"/>' +
@@ -154,11 +163,15 @@
     var F = PR.frequencies, LV = PR.levels;
     /* v14: řádky = druh a četnost úklidu, sloupce = znečištění. Dlouhé popisky jsou v řádcích, kde je na telefonu
        místo, nahoře jen tři krátké sloupce. Běžný úklid má nadpis nad svými třemi řádky, generální je jeden řádek. */
-    var matrix = '<table class="rtab"><caption>Ceník <small>Kč za hodinu práce</small></caption>' +
+    /* v17: u každé ceny je „Kč/h“ a nad tabulkou výrazně „cena za 1 hodinu práce“, pod ní příklad výpočtu (Ivana: ceny mátly) */
+    function ph(v) { return C.fmt(v) + '<small> Kč/h</small>'; }
+    var ex = PR.sizes.filter(function (z) { return z.id === 's2'; })[0] || PR.sizes[0], exH = mid(ex.regular), exR = LV[0].regular.weekly;
+    var matrix = '<table class="rtab"><caption>Ceník <span class="rtab__unit">Cena za 1 hodinu práce</span></caption>' +
       '<thead><tr><td class="rtab__corner"></td>' + LV.map(function (l) { return '<th scope="col">' + esc(l.row) + ' znečištění</th>'; }).join('') + '</tr></thead>' +
       '<tbody><tr class="rtab__h"><th scope="rowgroup" colspan="' + (LV.length + 1) + '">Běžný úklid</th></tr>' +
-      F.map(function (f, i) { return '<tr class="rtab__f' + (i === F.length - 1 ? ' is-last' : '') + '"><th scope="row">' + esc(f.label) + '</th>' + LV.map(function (l) { return '<td>' + C.fmt(l.regular[f.id]) + '</td>'; }).join('') + '</tr>'; }).join('') +
-      '<tr class="rtab__gen"><th scope="row">Generální úklid</th>' + LV.map(function (l) { return '<td>' + C.fmt(l.general) + '</td>'; }).join('') + '</tr></tbody></table>' +
+      F.map(function (f, i) { return '<tr class="rtab__f' + (i === F.length - 1 ? ' is-last' : '') + '"><th scope="row">' + esc(f.label) + '</th>' + LV.map(function (l) { return '<td>' + ph(l.regular[f.id]) + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '<tr class="rtab__gen"><th scope="row">Generální úklid</th>' + LV.map(function (l) { return '<td>' + ph(l.general) + '</td>'; }).join('') + '</tr></tbody></table>' +
+      '<p class="rtab__ex"><b>Příklad:</b> byt ' + esc(ex.label.split(' nebo ')[0]) + ', běžný úklid jednou týdně při běžném znečištění trvá zhruba ' + hrs(exH) + '. Zaplatíte ' + n1(exH) + ' × ' + kc(exR) + ' = <b>' + kc(exH * exR) + '</b>.</p>' +
       '<dl class="rtab__key">' + LV.map(function (l) { return '<div><dt>' + esc(l.row) + ' znečištění</dt><dd>' + esc(l.regularText) + '</dd></div>'; }).join('') + '</dl>';
     var time = '<table><caption>Kolik času to zabere</caption><thead><tr><th scope="col">Byt nebo dům</th><th scope="col">Běžný</th><th scope="col">Generální</th></tr></thead><tbody>' +
       PR.sizes.map(function (z) { return '<tr><th scope="row">' + esc(z.label) + (z.hint ? '<small>' + esc(z.hint) + '</small>' : '') + '</th><td>' + span(z.regular) + '</td><td>' + span(z.general) + '</td></tr>'; }).join('') + '</tbody></table>';
@@ -187,7 +200,8 @@
     if (cur === 'freq') return !!calc.freq;
     if (cur === 'size') return !!calc.size;
     if (cur === 'level') return !!calc.level;
-    if (cur === 'place') return !!calc.travel;
+    if (cur === 'photos') return !phBusy;
+    if (cur === 'place') return !!calc.travel && calc.f.address.trim().length >= 3;
     if (cur === 'when') return !!slotOn() || calc.noSlot;
     return true;
   }
@@ -202,15 +216,18 @@
     nav.hidden = k === 'done';
     if (k === 'done') { bars.innerHTML = list.map(function () { return '<i class="done"></i>'; }).join(''); count.textContent = 'Hotovo'; return; }
     if (k === 'when') { validateSel(); if (!avail) loadAvail(); else { renderCal(0); renderSide(); } }
-    if (k === 'contact') { if (!calc.t0) calc.t0 = Date.now(); prefillAddress(); }
+    if (k === 'contact' && !calc.t0) calc.t0 = Date.now();
+    if (k === 'place') placeInit();
     bars.innerHTML = list.map(function (_, j) { return '<i class="' + (j < i || (j === i && stepDone(k)) ? 'done' : '') + '"></i>'; }).join('');
     prev.disabled = i === 0;
     sync();
   }
+  /* na telefonu se krok vždy zarovná pod hlavičku, takže volby i tlačítka dole jsou vidět najednou */
   function scrollToWiz() {
-    var t = wiz.getBoundingClientRect().top;
-    if (t < 0 || t > W.innerHeight * .35) W.scrollTo({ top: W.pageYOffset + t - (C.mobile() ? 76 : 100), behavior: C.RM ? 'auto' : 'smooth' });
+    var t = wiz.getBoundingClientRect().top, m = C.mobile(), off = m ? hdrH() + 6 : 100;
+    if (m ? Math.abs(t - off) > 4 : (t < 0 || t > W.innerHeight * .35)) W.scrollTo({ top: W.pageYOffset + t - off, behavior: C.RM ? 'auto' : 'smooth' });
   }
+  function hdrH() { var h = C.$('.hdr'); return h ? h.offsetHeight : 64; }
   function go(d) {
     var list = active(), i = list.indexOf(cur);
     if (d > 0 && i === list.length - 1) { submit(); return; }
@@ -229,7 +246,7 @@
       C.$$('.choice[data-k="' + k + '"]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b === ch)); });
       if (k === 'type') { sizeHints(); levelSync(); }
       if (k === 'freq') levelSync();
-      if (k === 'travel') ringsSync();
+      if (k === 'travel') { calc.manual = true; calc.km = null; placeSync(); }
       if (k === 'size') { setHours(mid(range(sizeOf(calc.size))), true); estimate(); }
       sync();
       if (k === 'type' || k === 'freq') setTimeout(function () { if (canNext()) go(1); }, 380);
@@ -238,14 +255,10 @@
     var st = e.target.closest('.tg__hrs i');
     if (st) { e.stopPropagation(); var id = st.closest('.tg').dataset.a, s = calc.addons[id]; s.hours = C.clamp(s.hours + Number(st.dataset.d), 1, 8); st.parentNode.querySelector('output').textContent = hrs(s.hours); sync(); return; }
     var tg = e.target.closest('.tg'); if (tg) { toggleAddon(tg); return; }
-    var rsvg = e.target.closest('.rings svg');
-    if (rsvg) {
-      var bb = rsvg.getBoundingClientRect(), kk = 260 / bb.width;
-      var dist = Math.sqrt(Math.pow((e.clientX - bb.left) * kk - 130, 2) + Math.pow((e.clientY - bb.top) * kk - 130, 2));
-      calc.travel = dist <= CITY + 4 ? 't0' : dist <= RAD.t10 + 8 ? 't10' : dist <= RAD.t20 + 8 ? 't20' : 't99';
-      C.$$('.choice[data-k="travel"]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === calc.travel)); });
-      ringsSync(); sync(); return;
-    }
+    var mb = e.target.closest('[data-more]');
+    if (mb) { var tgs = C.$('.toggles', root); tgs.classList.add('is-all'); mb.hidden = true; mb.setAttribute('aria-expanded', 'true'); var f1 = C.$('.tg--more', tgs); if (f1) f1.focus({ preventScroll: true }); return; }
+    var sug = e.target.closest('[data-sug]'); if (sug) { pickAddr(Number(sug.dataset.sug)); return; }
+    if (e.target.closest('[data-manual]')) { showZones(true); return; }
     var m = e.target.closest('[data-m]'); if (m) { month = C.clamp(month + Number(m.dataset.m), 0, 2); renderCal(Number(m.dataset.m)); return; }
     var day = e.target.closest('[data-date]'); if (day && !day.disabled) { pickDate(day.dataset.date); return; }
     var sl = e.target.closest('[data-slot]'); if (sl && !sl.disabled) { calc.part = sl.dataset.slot; renderSide(); renderCal(0); sync(); return; }
@@ -253,12 +266,11 @@
     if (e.target.closest('[data-retry]')) { loadAvail(true); return; }
     if (e.target.closest('[data-demoreset]')) { B.reset(); calc.date = null; calc.part = null; loadAvail(true); C.toast('Ukázkové rezervace jsou smazané.'); return; }
     if (e.target.closest('[data-again]')) { resetAll(); return; }
-    if (e.target.closest('[data-share]')) { share(); return; }
-    var rm = e.target.closest('[data-rmphoto]'); if (rm) { URL.revokeObjectURL(photos[Number(rm.dataset.rmphoto)].url); photos.splice(Number(rm.dataset.rmphoto), 1); renderPhotos(); return; }
+    var rm = e.target.closest('[data-rmphoto]'); if (rm) { var gone = calc.photos.splice(Number(rm.dataset.rmphoto), 1)[0]; if (gone) URL.revokeObjectURL(gone.url); renderPhotos(); sync(); return; }
   });
   root.addEventListener('keydown', function (e) { var tg = e.target.closest('.tg'); if (tg && e.target === tg && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); toggleAddon(tg); } });
   root.addEventListener('input', function (e) {
-    if (e.target.matches('[data-town]')) { calc.town = e.target.value.trim(); sync(); return; }
+    if (e.target.matches('[data-addr]')) { onAddr(e.target.value); return; }
     var f = e.target.dataset && e.target.dataset.f;
     if (f) { calc.f[f] = e.target.value; if (e.target.closest('.fld.is-bad')) checkField(f); if (cur === 'contact') { C.$$('.wiz__steps i', root)[active().length - 1].classList.toggle('done', formOk()); } }
   });
@@ -280,11 +292,79 @@
     el.innerHTML = calc.hours === e ? '<b>' + esc(z.label) + '</b>: ' + (calc.type === 'general' ? 'generální' : 'běžný') + ' úklid trvá zhruba ' + span(r) + (z.hint ? ', ' + esc(z.hint) : '') + '. Do odhadu jsme dali ' + hrs(e) + ', ciferníkem ho můžete změnit.'
       : 'Upravili jste odhad na <b>' + hrs(calc.hours) + '</b>. Ivana ho potvrdí podle fotek.';
   }
-  function ringsSync() {
-    C.$$('circle.r', root).forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-v') === calc.travel); });
-    C.$('circle.city', root).classList.toggle('on', calc.travel === 't0');
-    C.$('circle.fillr', root).style.transform = 'scale(' + (calc.travel ? RAD[calc.travel] / 106 : 0) + ')';
+  /* ---------- místo: adresa, mapa, doprava (v17) ---------- */
+  var MAP = W.PHMAP, mapEl = null, sugs = [], sugI = -1, sugT = 0, sugCtl = null, addrIn = C.$('[data-addr]', root), addrList = C.$('.addr__list', root), addrState = C.$('[data-addrstate]', root);
+  function placeInit() {
+    if (!mapEl && MAP) { var host = C.$('[data-map]', root); host.innerHTML = MAP.svg(); mapEl = C.$('svg', host); }
+    placeSync();
   }
+  function trText(t, km) { return t.id === 't0' ? 'V Ostravě' : (km != null ? String(km).replace('.', ',') + ' km od hranice Ostravy' : t.pick); }
+  function placeSync() {
+    var res = C.$('[data-placeres]', root), t = calc.travel ? trOf(calc.travel) : null;
+    C.$$('.choice[data-k="travel"]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === calc.travel)); });
+    if (mapEl && MAP) {
+      if (calc.addr && !calc.manual) MAP.pin(mapEl, MAP.locate(calc.addr.lat, calc.addr.lon, calc.addr.city));
+      else { MAP.pin(mapEl, null); if (t) mapEl.classList.add('is-' + t.id); }
+    }
+    if (res) res.innerHTML = !t ? '<p class="pres__hint">Napište adresu a doprava se spočítá sama. V Ostravě je zdarma.</p>'
+      : '<p class="pres__where">' + esc((calc.addr && !calc.manual ? calc.addr.city + ' · ' : '') + trText(t, calc.manual ? null : calc.km)) + '</p>' +
+        '<p class="pres__price">' + (t.price === 0 ? 'Doprava zdarma' : t.price === null ? 'Doprava individuálně' : 'Doprava ' + kc(t.price)) + '</p>' +
+        (t.price === null ? '<p class="pres__sub">Ivana vám cenu dopravy napíše předem.</p>' : '');
+    sync();
+  }
+  function showZones(on) { var z = C.$('[data-zones]', root); z.hidden = !on; C.$('[data-manual]', root).hidden = on; if (on) { calc.manual = true; placeSync(); } }
+  function setState(t) { addrState.textContent = t || ''; }
+  function closeList() { addrList.hidden = true; addrIn.setAttribute('aria-expanded', 'false'); addrIn.removeAttribute('aria-activedescendant'); sugI = -1; }
+  function renderList() {
+    if (!sugs.length) { closeList(); return; }
+    addrList.innerHTML = sugs.map(function (it, i) { return '<li role="option" id="sug' + i + '" data-sug="' + i + '" aria-selected="' + (i === sugI) + '"><b>' + esc(it.main) + '</b>' + (it.sub ? '<span>' + esc(it.sub) + '</span>' : '') + '</li>'; }).join('');
+    addrList.hidden = false; addrIn.setAttribute('aria-expanded', 'true');
+    if (sugI >= 0) addrIn.setAttribute('aria-activedescendant', 'sug' + sugI); else addrIn.removeAttribute('aria-activedescendant');
+  }
+  function onAddr(v) {
+    calc.f.address = v;
+    if (v.trim().length < 3) { if (!v.trim()) { calc.addr = null; calc.km = null; if (!calc.manual) calc.travel = null; placeSync(); } sugs = []; closeList(); setState(''); sync(); return; }
+    /* přepsaná adresa jinde (bez obce z vybrané adresy): pásmo se spočítá znovu až po výběru ze seznamu */
+    if (calc.addr && !calc.manual && calc.addr.city && v.toLowerCase().indexOf(calc.addr.city.toLowerCase()) < 0) { calc.addr = null; calc.km = null; calc.travel = null; placeSync(); }
+    sync();
+    clearTimeout(sugT); sugT = setTimeout(function () { find(v); }, 260);
+  }
+  function find(v) {
+    if (!MAP) return;
+    if (sugCtl) sugCtl.abort(); sugCtl = 'AbortController' in W ? new AbortController() : null;
+    setState('Hledám adresu…');
+    MAP.search(v, sugCtl && sugCtl.signal).then(function (list) {
+      if (addrIn.value !== v) return;
+      sugs = list; sugI = -1; renderList();
+      setState(list.length ? '' : 'Adresu jsme nenašli. Zkontrolujte ji, nebo vyberte vzdálenost ručně.');
+      if (!list.length) showZones(true);
+    }).catch(function (er) {
+      if (er && er.name === 'AbortError') return;
+      setState('Vyhledávání adres teď nejde. Napište adresu a vyberte vzdálenost ručně.'); showZones(true);
+    });
+  }
+  function pickAddr(i) {
+    var it = sugs[i]; if (!it || !MAP) return;
+    var r = MAP.locate(it.lat, it.lon, it.city);
+    calc.addr = it; calc.manual = false; calc.travel = r.zone; calc.km = r.zone === 't0' ? null : r.km;
+    calc.town = it.city === 'Ostrava' && it.district ? 'Ostrava-' + it.district : it.city;
+    addrIn.value = it.label; calc.f.address = it.label;
+    closeList(); C.$('[data-zones]', root).hidden = true; C.$('[data-manual]', root).hidden = false;
+    setState(it.house ? '' : 'Doplňte prosím číslo domu, ať Ivana ví, kam přijet.');
+    if (!it.house) { addrIn.focus(); try { addrIn.setSelectionRange(it.main.length, it.main.length); } catch (x) {} }
+    else if (C.mobile()) addrIn.blur();
+    placeSync();
+  }
+  addrIn.addEventListener('keydown', function (e) {
+    if (addrList.hidden || !sugs.length) { if (e.key === 'Enter') e.preventDefault(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sugI = (sugI + (e.key === 'ArrowDown' ? 1 : -1) + sugs.length) % sugs.length; renderList(); }
+    else if (e.key === 'Enter') { e.preventDefault(); pickAddr(sugI >= 0 ? sugI : 0); }
+    else if (e.key === 'Escape') closeList();
+  });
+  addrIn.addEventListener('blur', function () { setTimeout(closeList, 180); });
+  addrIn.addEventListener('focus', function () { if (sugs.length && !calc.addr) renderList(); });
+  /* klepnutí do seznamu nesmí nejdřív schovat seznam (blur) */
+  addrList.addEventListener('pointerdown', function (e) { e.preventDefault(); });
 
   /* ---------- ciferník ---------- */
   var face = C.$('.dial__face', root), dialEl = C.$('.dial', root), arc = C.$('.dial__arc', root), knob = C.$('.dial__knob', root), hv = C.$('[data-h]', root), hw = C.$('[data-hw]', root);
@@ -360,7 +440,7 @@
   function renderSide() {
     var side = C.$('[data-side]', root), html = '', nd = needDay();
     if (calc.noSlot) html += '<h4>Termín domluvíte s Ivanou</h4><p class="side__p">Ozve se vám a domluvíte termín, který vám oběma sedne.</p>';
-    else if (!calc.date) html += '<h4>Vyberte den</h4><p class="side__p">' + (avail ? 'Klepněte v kalendáři na den, kde je volno.' : availErr ? 'Kalendář se nenačetl. Zkuste to znovu, nebo termín domluvte s Ivanou.' : 'Načítám volné termíny…') + '</p>';
+    else if (!calc.date) html += '<h4 class="side__pick">Vyberte den</h4><p class="side__p">' + (avail ? 'Klepněte v kalendáři na den, kde je volno.' : availErr ? 'Kalendář se nenačetl. Zkuste to znovu, nebo termín domluvte s Ivanou.' : 'Načítám volné termíny…') + '</p>';
     else {
       var s = slotsOf(calc.date) || 'xx';
       var opts = nd ? [['day', s === 'vv']] : [['am', s.charAt(0) === 'v'], ['pm', s.charAt(1) === 'v']];
@@ -379,7 +459,8 @@
     calc.noSlot = false; calc.date = id;
     calc.part = nd ? 'day' : s === 'vx' ? 'am' : s === 'xv' ? 'pm' : (calc.part === 'am' || calc.part === 'pm') ? calc.part : null;
     renderCal(0); renderSide(); sync();
-    if (C.mobile()) { var sd = C.$('[data-side]', root), r = sd.getBoundingClientRect(); if (r.bottom > W.innerHeight - 90) W.scrollBy({ top: r.bottom - W.innerHeight + 110, behavior: C.RM ? 'auto' : 'smooth' }); }
+    /* na telefonu dojede výběr dopoledne a odpoledne nad tlačítka dole, jen když je opravdu schovaný */
+    if (C.mobile()) { var sd = C.$('[data-side]', root), r = sd.getBoundingClientRect(), nt = nav.getBoundingClientRect().top; if (r.bottom > nt - 4) W.scrollBy({ top: r.bottom - nt + 12, behavior: C.RM ? 'auto' : 'smooth' }); }
   }
 
   /* ---------- kontakt ---------- */
@@ -395,7 +476,6 @@
     var er = C.$('.fld__err', lab); if (er) er.textContent = ok ? '' : MSG[f];
     return ok;
   }
-  function prefillAddress() { var a = C.$('[data-f="address"]', root); if (a && !a.value && calc.town) { a.value = calc.town; calc.f.address = calc.town; } }
 
   /* ---------- lístek ---------- */
   var lastKeys = '';
@@ -412,6 +492,7 @@
     if (calc.type) L.push([hrs(calc.hours) + ' × ' + kc(res.rate), kc(res.work)]);
     res.adds.forEach(function (a) { L.push(a); });
     if (res.min && calc.type) L.push(['Doplatek do minima ' + kc(PR.minimum), '+ ' + kc(PR.minimum - res.services), 'is-muted']);
+    if (calc.photos.length) L.push(['Fotky pro Ivanu: ' + calc.photos.length, '', 'is-muted']);
     if (calc.travel) L.push(['Doprava ' + res.tr.label + (calc.town ? ' (' + calc.town + ')' : ''), trPrice(res.tr)]);
     if (calc.type && res.sat) L.push(['Sobota, příplatek ' + SAT, '+ ' + kc(res.satExtra)]);
     if (whenText()) L.push(['Termín: ' + whenText(), '', 'is-term']);
@@ -425,7 +506,8 @@
       var list = active(), i = list.indexOf(cur);
       C.$$('.wiz__steps i', root).forEach(function (b, j) { b.classList.toggle('done', j < i || (j === i && stepDone(cur))); });
       next.disabled = !canNext() || sending;
-      if (!sending) next.textContent = i === list.length - 1 ? (calc.noSlot ? 'Odeslat poptávku' : 'Rezervovat termín') : 'Pokračovat';
+      if (!sending) next.textContent = i === list.length - 1 ? (calc.noSlot ? 'Odeslat poptávku' : 'Rezervovat termín')
+        : cur === 'photos' ? (phBusy ? 'Připravuji fotky…' : calc.photos.length ? 'Pokračovat' : 'Pokračovat bez fotek') : 'Pokračovat';
       count.textContent = 'Krok ' + (i + 1) + ' z ' + list.length + (C.mobile() && calc.type ? ' · ' + (res.from ? 'od ' : '') + kc(res.total) : '');
     }
   }
@@ -440,16 +522,18 @@
   }
 
   /* ---------- zpráva a shrnutí ---------- */
-  function placeText(cap1) {   /* „Hlučín, do 10 km od hranice Ostravy“ nebo „V Ostravě“ */
-    var t = compute().tr.place;
-    return calc.town ? calc.town + ', ' + t : cap1 ? cap(t) : t;
+  /* v17: adresa a pásmo, třeba „Mírová 12, Hlučín (3,6 km od hranice Ostravy)“ nebo „… (v Ostravě)“ */
+  function placeText(cap1) {
+    var t = compute().tr, a = calc.f.address.trim();
+    var zone = !calc.manual && calc.km != null && t.id !== 't0' ? String(calc.km).replace('.', ',') + ' km od hranice Ostravy' : t.place;
+    return a ? a + ' (' + zone + ')' : cap1 ? cap(zone) : zone;
   }
   function rows() {
     var res = compute(), z = calc.size ? sizeOf(calc.size) : null;
     return [['Úklid', (calc.type === 'regular' ? 'Běžný' : 'Generální') + (calc.type === 'regular' && calc.freq ? ', ' + freqOf(calc.freq).label.toLowerCase() : '')],
       ['Domov', z ? z.label + ', odhad ' + hrs(calc.hours) : hrs(calc.hours)], ['Znečištění', lvl(calc.level).row],
       ['Navíc', res.adds.length ? res.adds.map(function (a) { return a[0]; }).join(', ') : 'nic'],
-      ['Místo', placeText(true)], ['Termín', whenText() || 'domluvíte s Ivanou'],
+      ['Místo', placeText(true)], ['Fotky', calc.photos.length ? calc.photos.length + ', odeslané s rezervací' : 'žádné'], ['Termín', whenText() || 'domluvíte s Ivanou'],
       ['Orientační cena', (res.from ? 'od ' : '') + kc(res.total) + (res.sat ? ', včetně sobotního příplatku' : '')]];
   }
   function plain(s) { return s.replace(/ /g, ' '); }
@@ -475,12 +559,13 @@
     var bad = ['name', 'phone', 'email'].filter(function (f) { return !checkField(f); });
     if (bad.length) { var first = C.$('[data-f="' + bad[0] + '"]', root); if (first) first.focus(); return; }
     if (!calc.noSlot && !slotOn()) { show('when', -1); return; }
-    sending = true; next.disabled = true; prev.disabled = true; next.textContent = 'Odesílám…'; setErr('');
+    sending = true; next.disabled = true; prev.disabled = true; next.textContent = calc.photos.length ? 'Odesílám i s fotkami…' : 'Odesílám…'; setErr('');
     var res = compute();
     var data = { date: slotOn() ? calc.date : '', part: slotOn() ? calc.part : '', when: whenText(),
       name: calc.f.name.trim(), phone: calc.f.phone.trim(), email: calc.f.email.trim(), address: calc.f.address.trim(), note: calc.f.note.trim(),
       lines: rows().map(function (r) { return plain(r[0] + ': ' + r[1]); }), message: message(), total: plain((res.from ? 'od ' : '') + kc(res.total)),
-      web: calc.f.web, t: Date.now() - (calc.t0 || Date.now()) };
+      web: calc.f.web, t: Date.now() - (calc.t0 || Date.now()),
+      km: calc.manual ? null : calc.km, photos: calc.photos.map(function (ph, i) { return { n: 'foto-' + (i + 1) + '.jpg', b: ph.b64 }; }) };
     B.book(data).then(function (j) {
       sending = false; prev.disabled = false;
       if (j && j.ok) { finish(); return; }
@@ -516,51 +601,70 @@
     tp.textContent = t; tx.setAttribute('letter-spacing', '0');
     try { var len = tx.getComputedTextLength(), ls = (2 * Math.PI * 72 - len) / t.length; tx.setAttribute('letter-spacing', Math.max(0, ls).toFixed(2)); } catch (e) { tx.setAttribute('letter-spacing', '3.2'); }
   }
-  var photos = [];
-  function sendLinks() {
-    var msg = photoMsg(), wa = C.$('[data-wa]', root), ml = C.$('[data-mail]', root);
-    if (wa) wa.href = 'https://wa.me/' + CT.whatsapp + '?text=' + encodeURIComponent(msg);
-    if (ml) ml.href = 'mailto:' + CT.email + '?subject=' + encodeURIComponent('Fotky k rezervaci úklidu') + '&body=' + encodeURIComponent(msg);
-  }
-  function renderPhotos() {
-    var g = C.$('[data-photos]', root); if (!g) return;
-    g.innerHTML = photos.map(function (p, i) { return '<figure><img src="' + p.url + '" alt="Fotka ' + (i + 1) + '"><button type="button" data-rmphoto="' + i + '" aria-label="Odebrat fotku">×</button></figure>'; }).join('');
-    var c = C.$('[data-pcount]', root); if (c) c.textContent = photos.length ? photos.length + ' / 8 fotek' : 'Doporučujeme 5 až 8 fotek';
-    sendLinks();
-  }
   function done(booked) {
-    var framed = true; try { framed = W.self !== W.top; } catch (e) {}
-    var canShare = !!(navigator.share) && !framed;   /* ve sdíleném náhledu (iframe) sdílení nefunguje */
-    var phone = calc.f.phone.trim();
+    var phone = calc.f.phone.trim(), n = calc.photos.length;
     doneEl.innerHTML = '<div class="done"><svg class="done__check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M20 33l8 8 17-18" fill="none" stroke="currentColor" stroke-width="2"/></svg>' +
       '<h3 class="ws__title">' + (booked ? 'Termín je rezervovaný.' : 'Poptávka je odeslaná.') + '</h3>' +
       '<p class="ws__hint">' + (booked ? 'Rezervace čeká na potvrzení. ' : '') + 'Ivana se vám ozve' + (phone ? ' na ' + esc(phone) : '') + ' a potvrdí ' + (booked ? 'cenu i přesný čas začátku.' : 'termín i cenu.') + '</p>' +
       '<dl class="done__sum">' + rows().map(function (r, i) { return '<div style="--k:' + i + '"><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
       payHTML('Platíte až po úklidu') +
-      '<div class="photos"><div class="photos__head"><h4>Pošlete Ivaně fotky</h4><span data-pcount></span></div><p class="photos__hint">Kuchyň, sporák, koupelna, toaleta, podlaha a celkový pohled. Podle nich Ivana potvrdí rozsah a cenu.</p><div class="photos__grid" data-photos></div>' +
-      '<label class="photos__add"><input type="file" accept="image/*" multiple data-file><span>+ Vybrat fotky</span></label></div>' +
-      '<div class="done__send">' + (canShare ? '<button type="button" class="btn" data-share>Poslat fotky Ivaně</button>' : '') +
-      '<a class="btn ' + (canShare ? 'btn--ghost' : '') + '" href="https://wa.me/' + CT.whatsapp + '" target="_blank" rel="noopener" data-wa>Fotky přes WhatsApp</a><a class="btn btn--ghost" href="mailto:' + CT.email + '" data-mail>Fotky e-mailem</a></div>' +
-      '<p class="done__tip">' + (canShare ? 'Poslat fotky Ivaně pošle fotky i zprávu aplikací, kterou si vyberete. ' : '') + 'WhatsApp a e-mail otevřou zprávu s termínem, fotky k ní přidejte přímo tam.</p>' +
+      '<p class="done__tip">' + (n ? 'Fotky dostala Ivana spolu s rezervací. ' : '') + 'Další fotky nebo video můžete poslat přes <a href="https://wa.me/' + CT.whatsapp + '?text=' + encodeURIComponent(photoMsg()) + '" target="_blank" rel="noopener">WhatsApp</a>.</p>' +
       '<p class="done__legal">Potřebujete něco změnit? Zavolejte nebo napište Ivaně na <a href="' + C.tel(CT.phone) + '">' + esc(CT.phone) + '</a>. <a href="podminky.html">Obchodní podmínky</a> · <a href="osobni-udaje.html">Osobní údaje</a></p>' +
-      (B.demo ? '<p class="done__demo">Ukázka: nic se neodeslalo, termín se jen označil jako obsazený v tomto prohlížeči. Po napojení na Ivanin Kalendář Google se rezervace zapíše přímo k ní a přijde jí e-mail. <button type="button" data-again>Zkusit znovu</button></p>' : '') + '</div>';
-    C.$('[data-file]', doneEl).addEventListener('change', function (e) {
-      Array.prototype.slice.call(e.target.files || []).forEach(function (f) { if (photos.length < 8 && /^image\//.test(f.type)) photos.push({ file: f, url: URL.createObjectURL(f) }); });
-      e.target.value = ''; renderPhotos();
+      (B.demo ? '<p class="done__demo">Ukázka: nic se neodeslalo, termín se jen označil jako obsazený v tomto prohlížeči. Po napojení na Ivanin Kalendář Google se rezervace zapíše přímo k ní a přijde jí e-mail' + (n ? ' i s fotkami' : '') + '. <button type="button" data-again>Zkusit znovu</button></p>' : '') + '</div>';
+  }
+
+  /* ---------- fotky (v17): zmenšení v prohlížeči (delší strana 1600 px, JPEG), náhledy, odeslání s rezervací.
+     Přepočet přes plátno zahodí i údaje z fotky (třeba polohu GPS). ---------- */
+  var phGrid = C.$('[data-photos]', root), phAdd = C.$('.ph__add', root), phCount = C.$('[data-pcount]', root), phBusy = 0, phQueue = Promise.resolve();
+  function shrink(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        try {
+          var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h));
+          var cv = D.createElement('canvas'); cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+          var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+          URL.revokeObjectURL(url);
+          cv.toBlob(function (bl) {
+            if (!bl) { rej(new Error('blob')); return; }
+            var fr = new FileReader();
+            fr.onload = function () { res({ blob: bl, b64: String(fr.result).split(',')[1] || '' }); };
+            fr.onerror = function () { rej(new Error('read')); };
+            fr.readAsDataURL(bl);
+          }, 'image/jpeg', .72);
+        } catch (er) { URL.revokeObjectURL(url); rej(er); }
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('decode')); };
+      im.src = url;
     });
-    renderPhotos();
   }
-  function share() {
-    var data = { title: 'Fotky k rezervaci úklidu · PURE HOME', text: photoMsg() };
-    var files = photos.map(function (p) { return p.file; });
-    if (files.length && navigator.canShare && navigator.canShare({ files: files })) data.files = files;
-    navigator.share(data).catch(function (er) { if (er && er.name !== 'AbortError') C.toast('Sdílení se nepovedlo. Zkuste WhatsApp nebo e-mail.'); });
+  function renderPhotos() {
+    C.$$('.ph__it', phGrid).forEach(function (f) { f.parentNode.removeChild(f); });
+    var busy = ''; for (var i = 0; i < phBusy; i++) busy += '<figure class="ph__it is-busy" aria-hidden="true"><i></i></figure>';
+    phGrid.insertAdjacentHTML('afterbegin', calc.photos.map(function (p, i) { return '<figure class="ph__it"><img src="' + p.url + '" alt="Fotka ' + (i + 1) + '"><button type="button" data-rmphoto="' + i + '" aria-label="Odebrat fotku ' + (i + 1) + '"><i aria-hidden="true"></i></button></figure>'; }).join('') + busy);
+    phAdd.hidden = calc.photos.length + phBusy >= MAXPH;
+    phCount.textContent = phBusy ? 'Připravuji fotky…' : calc.photos.length ? calc.photos.length + ' z ' + MAXPH + ' fotek, odešlou se s rezervací' : '';
   }
+  root.addEventListener('change', function (e) {
+    if (!e.target.matches('[data-file]')) return;
+    var files = Array.prototype.slice.call(e.target.files || []).filter(function (f) { return /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name); });
+    e.target.value = '';
+    var room = MAXPH - calc.photos.length - phBusy;
+    if (files.length > room) C.toast('Přidat jde nejvýš ' + MAXPH + ' fotek.');
+    files.slice(0, Math.max(0, room)).forEach(function (f) {
+      phBusy++;
+      phQueue = phQueue.then(function () { return shrink(f); }).then(function (r) { calc.photos.push({ url: URL.createObjectURL(r.blob), b64: r.b64 }); },
+        function () { C.toast('Fotku se nepodařilo načíst. Zkuste jinou, nebo ji pošlete Ivaně přes WhatsApp.'); })
+        .then(function () { phBusy--; renderPhotos(); sync(); });
+    });
+    renderPhotos(); sync();
+  });
 
   /* ---------- znovu od začátku (ukázka) ---------- */
   function resetAll() {
-    photos.forEach(function (p) { URL.revokeObjectURL(p.url); }); photos = [];
-    calc = fresh(); lastKeys = ''; month = 0;
+    calc.photos.forEach(function (p) { URL.revokeObjectURL(p.url); });
+    calc = fresh(); lastKeys = ''; month = 0; sugs = []; closeList(); setState('');
+    var tgs = C.$('.toggles', root), mb = C.$('[data-more]', root); tgs.classList.remove('is-all'); if (mb) { mb.hidden = false; mb.setAttribute('aria-expanded', 'false'); }
     C.$$('[aria-pressed="true"]', root).forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
     C.$$('input, textarea', root).forEach(function (i) { if (i.type !== 'file') i.value = ''; });
     C.$$('.fld.is-bad', root).forEach(function (l) { l.classList.remove('is-bad'); });
@@ -568,7 +672,7 @@
     C.$('[data-est]', root).textContent = 'Vyberte velikost a čas odhadneme.';
     ticket.classList.remove('is-flip', 'is-stamped');
     clearTimeout(backT); backT = setTimeout(function () { if (!ticket.classList.contains('is-flip')) ticket.classList.remove('is-back'); }, C.RM ? 0 : 1150);
-    setErr(''); setHours(PR.hourly.start, true); sizeHints(); levelSync(); ringsSync();
+    setErr(''); setHours(PR.hourly.start, true); sizeHints(); levelSync(); renderPhotos(); C.$('[data-zones]', root).hidden = true; C.$('[data-manual]', root).hidden = false; placeSync();
     show('type', -1); loadAvail(true); scrollToWiz();
   }
 

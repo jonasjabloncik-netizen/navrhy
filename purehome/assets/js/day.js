@@ -1,9 +1,9 @@
-/* PURE HOME v7 · úvod s logem a „jak to probíhá"
+/* PURE HOME v17 · úvod s logem a „jak to probíhá"
    Úvod: logo od Ivany se napíše tahy pera, čárou přes písmena proletí světelný paprsek a za ním
    zůstane zelená linka, pak naskočí PURE HOME a OSTRAVA. Animace jsou uvnitř SVG (SMIL),
    takže běží stejně v Safari i v Chromu a po skončení zůstane obyčejné logo.
-   Příběh: světlo putuje po stěně se scrollem (plynule dotahované), ale úvod a kroky se
-   přepínají časovanými přechody, takže nezáleží na tom, jak rychle se scrolluje. */
+   v17: v úvodu jen logo a jedna věta. Jak to probíhá je jeden přechod: úvod odejde a najednou
+   naskočí šest krátkých bodů (Ivana: „je tam moc čtení“). Světlo dál putuje po stěně se scrollem. */
 (function (W, D) {
   'use strict';
   var C = W.PHC, P = W.PH, LG = W.PH_LOGO, css = C.css;
@@ -16,8 +16,6 @@
   /* ---------- úvod: texty ---------- */
   C.$('.hero__tag', hero).textContent = P.hero.tag;
   C.$('.hero__title', hero).textContent = P.hero.title;
-  C.$('.hero__lead', hero).textContent = P.hero.lead;
-  C.$('.hero__cta', hero).innerHTML = '<a class="btn" href="#rezervace">' + C.esc(P.hero.cta) + '</a><a class="link" href="#den">' + C.esc(P.hero.more) + '</a>';
 
   /* ---------- logo ---------- */
   var animate = !C.RM && !H.classList.contains('seen');
@@ -139,67 +137,47 @@
     C.$$('mask', svg).forEach(function (el) { el.parentNode.removeChild(el); });
   }
 
-  /* ---------- příběh ---------- */
-  var DY = P.day, phases = DY.phases;
+  /* ---------- jak to probíhá: jeden přechod ---------- */
+  var DY = P.day, esc = C.esc;
   var CK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4 4L16.5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-  storyHost.innerHTML = '<h2 class="sr">' + C.esc(DY.label) + '</h2><ol class="tl" aria-hidden="true"><span class="tl__fill"></span>' +
-    phases.map(function (ph, i) { return '<li><span class="tl__n">' + (i + 1) + '</span>' + C.esc(ph.when) + '<i class="tl__bar"><i></i></i></li>'; }).join('') + '</ol>' +
-    phases.map(function (ph, i) {
-      return '<div class="st is-after" data-i="' + i + '"><div class="st__in">' +
-        '<p class="st__when"><span>' + (i + 1) + ' / ' + phases.length + '</span><i></i>' + C.esc(ph.when) + '</p><h3 class="st__title">' + C.esc(ph.title) + '</h3><p class="st__text">' + C.esc(ph.text) + '</p>' +
-        (ph.chips ? '<div class="st__chips"><span class="st__chips-l">' + C.esc(ph.chipsLabel || 'Co vyfotit') + '</span><ul>' + ph.chips.map(function (c) { return '<li>' + C.esc(c) + '</li>'; }).join('') + '</ul></div>' : '') +
-        (ph.photos ? '<div class="st__cta"><a class="btn btn--ghost" href="#rezervace">Vybrat termín</a></div>' : '') +
-        (ph.tasks ? '<ul class="st__tasks">' + ph.tasks.map(function (t, k) { return '<li style="--k:' + k + '">' + CK + '<span>' + C.esc(t) + '</span></li>'; }).join('') + '</ul>' : '') +
-        (ph.cta ? '<div class="st__cta"><a class="btn" href="#rezervace">' + C.esc(P.hero.cta) + '</a><a class="link" href="#iva">Poznat Ivanu</a></div>' : '') + '</div></div>';
-    }).join('');
-  var stEls = C.$$('.st', storyHost), tl = C.$('.tl', storyHost), tlFill = C.$('.tl__fill', storyHost), tlItems = C.$$('.tl li', storyHost), tlBars = C.$$('.tl__bar i', storyHost);
+  storyHost.innerHTML = '<div class="how"><h2 class="how__label">' + esc(DY.label) + '</h2><ul class="how__list">' +
+    DY.steps.map(function (t, i) { return '<li style="--k:' + i + '">' + CK + '<span class="how__t"><span>' + esc(t) + '</span></span></li>'; }).join('') + '</ul>' +
+    '<div class="how__cta"><a class="btn" href="#rezervace">' + esc(P.hero.cta) + '</a><a class="link" href="#iva">Poznat Ivanu</a></div></div>';
+  var how = C.$('.how', storyHost);
 
-  /* ---------- časová osa ---------- */
-  var CEN = [.19, .36, .53, .70, .87], HALF = .075, EDGE = .03, HERO_OUT = .006;
-  function startOf(i) { return CEN[i] - HALF - EDGE; }
+  /* úvod odejde hned po prvním posunu, body naskočí v jednom časovaném přechodu (nezáleží na rychlosti scrollu) */
+  var HERO_OUT = .006;
 
-  /* odkazy „Jak to probíhá" dojedou na první krok příběhu */
+  /* odkazy „Jak to probíhá" dojedou do místa, kde jsou body vidět */
   D.addEventListener('click', function (e) {
     var a = e.target.closest('a[href="#den"]'); if (!a) return;
     e.preventDefault();
     var top = sec.getBoundingClientRect().top + W.pageYOffset, span = sec.offsetHeight - pin.offsetHeight;
-    W.scrollTo({ top: C.RM ? top + pin.offsetHeight : top + span * (startOf(0) + .045), behavior: C.RM ? 'auto' : 'smooth' });
+    W.scrollTo({ top: C.RM ? top + pin.offsetHeight : top + span * .22, behavior: C.RM ? 'auto' : 'smooth' });
   });
 
-  /* přepínání: úvod a kroky přes třídy (časované přechody v CSS) */
-  var heroOut = null, act = -2;
+  var heroOut = null;
   function setHero(out) {
     if (out === heroOut) return; heroOut = out;
     hero.classList.toggle('is-out', out); if (cue) cue.classList.toggle('is-out', out);
+    how.classList.toggle('is-on', out);
     if (smil) { if (out) svg.pauseAnimations(); else svg.unpauseAnimations(); }
   }
-  function setAct(a) {
-    if (a === act) return; act = a;
-    for (var i = 0; i < stEls.length; i++) {
-      var el = stEls[i];
-      el.classList.toggle('is-on', i === a); el.classList.toggle('is-before', a >= 0 && i < a); el.classList.toggle('is-after', a < 0 || i > a);
-    }
-    tl.classList.toggle('is-on', a >= 0);
-    for (var k = 0; k < tlItems.length; k++) tlItems[k].classList.toggle('on', a >= 0 && k <= a);
-  }
 
-  /* plynule dotahované hodnoty: světlo, zlatý večer, proužky (nezávisí na trhaném scrollu) */
-  var mob = C.mobile(), tgt = { tx: 6, ty: -3, sc: 1, g: 0, fill: 0, bars: [0, 0, 0, 0, 0] }, cur = null, sraf = 0, last = 0;
-  function copy(o) { return { tx: o.tx, ty: o.ty, sc: o.sc, g: o.g, fill: o.fill, bars: o.bars.slice() }; }
+  /* plynule dotahované hodnoty: světlo a zlatý večer (nezávisí na trhaném scrollu) */
+  var mob = C.mobile(), tgt = { tx: 6, ty: -3, sc: 1, g: 0 }, cur = null, sraf = 0, last = 0;
+  function copy(o) { return { tx: o.tx, ty: o.ty, sc: o.sc, g: o.g }; }
   function write() {
     css(light, 'transform', 'translate3d(' + cur.tx.toFixed(2) + '%,' + cur.ty.toFixed(2) + '%,0)' + (mob ? '' : ' scale(' + cur.sc.toFixed(4) + ')'));
     css(gold, 'opacity', (cur.g * .55).toFixed(3)); css(gold, 'visibility', cur.g > .002 ? 'visible' : 'hidden');
     if (warm) { css(warm, 'opacity', (cur.g * .7).toFixed(3)); css(warm, 'visibility', cur.g > .002 ? 'visible' : 'hidden'); }
-    if (mob) for (var j = 0; j < tlBars.length; j++) css(tlBars[j], 'transform', 'scaleX(' + cur.bars[j].toFixed(3) + ')');
-    else css(tlFill, 'transform', 'scaleY(' + cur.fill.toFixed(3) + ')');
   }
   function step(now) {
     sraf = 0;
     var dt = Math.min(64, now - (last || now - 16.7)); last = now;
     var k = 1 - Math.pow(1 - .14, dt / 16.7), moving = false;
     function ease(a, b) { var d = b - a; if (Math.abs(d) > .0006) moving = true; return Math.abs(d) < .0006 ? b : a + d * k; }
-    cur.tx = ease(cur.tx, tgt.tx); cur.ty = ease(cur.ty, tgt.ty); cur.sc = ease(cur.sc, tgt.sc); cur.g = ease(cur.g, tgt.g); cur.fill = ease(cur.fill, tgt.fill);
-    for (var j = 0; j < 5; j++) cur.bars[j] = ease(cur.bars[j], tgt.bars[j]);
+    cur.tx = ease(cur.tx, tgt.tx); cur.ty = ease(cur.ty, tgt.ty); cur.sc = ease(cur.sc, tgt.sc); cur.g = ease(cur.g, tgt.g);
     write();
     if (moving) sraf = W.requestAnimationFrame(step); else last = 0;
   }
@@ -208,13 +186,9 @@
   function render(p) {
     if (p > .002 && !H.classList.contains('intro-settled')) H.classList.add('intro-settled');
     setHero(p > HERO_OUT);
-    var a = -1; for (var i = 0; i < CEN.length; i++) if (p >= startOf(i)) a = i;
-    setAct(a);
-    var t = C.eio(C.sub(p, .04, 1));
+    var t = C.eio(C.sub(p, .02, 1));
     tgt.tx = C.lerp(6, -36, t); tgt.ty = C.lerp(-3, 7, t); tgt.sc = C.lerp(1, 1.08, t);
-    tgt.g = C.sub(p, .62, .92);
-    tgt.fill = C.sub(p, CEN[0], CEN[CEN.length - 1]);
-    for (var j = 0; j < 5; j++) tgt.bars[j] = C.sub(p, startOf(j), j < 4 ? startOf(j + 1) : CEN[4] + HALF);
+    tgt.g = C.sub(p, .5, .95);
     kick();
   }
 
@@ -246,7 +220,7 @@
   });
 
   if (C.RM) {
-    stEls.forEach(function (el) { el.classList.add('is-on'); el.classList.remove('is-after'); });
+    how.classList.add('is-on');
     if (smil) svg.pauseAnimations();
     return;
   }

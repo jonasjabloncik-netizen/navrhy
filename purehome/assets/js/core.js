@@ -1,4 +1,4 @@
-/* PURE HOME v9 · společné nástroje: výběr prvků, formátování, scroll motor, hlavička, patička, odhalování.
+/* PURE HOME v17 · společné nástroje: výběr prvků, formátování, scroll motor, hlavička, patička, odhalování.
    v6: jeden scroll motor pro všechno (žádné čtení rozvržení při scrollu), zápisy stylů jen při změně,
    výška scén podle přišpendleného panelu (100svh), na telefonu se nic nepřepočítává, když se jen
    schová nebo ukáže lišta prohlížeče. */
@@ -117,6 +117,7 @@
     function setMenu(open) {
       btn.setAttribute('aria-expanded', String(open));
       btn.textContent = open ? 'Zavřít' : 'Menu';
+      H.classList.toggle('menu-open', open);   /* v17: spodní lišta se v menu schová (menu má vlastní tlačítka) */
       if (open) { menu.hidden = false; requestAnimationFrame(function () { menu.classList.add('is-open'); }); H.style.overflow = 'hidden'; hdr.dataset.prev = hdr.dataset.theme; hdr.dataset.theme = 'light'; }
       else { menu.classList.remove('is-open'); menu.hidden = true; H.style.overflow = ''; if (hdr.dataset.prev) hdr.dataset.theme = hdr.dataset.prev; }
     }

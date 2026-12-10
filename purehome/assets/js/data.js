@@ -1,18 +1,23 @@
-/* PURE HOME Ostrava · web v16 od MALUS/01, ostrá verze pro purehomeostrava.cz
+/* PURE HOME Ostrava · web v17 od MALUS/01, ostrá verze pro purehomeostrava.cz
    v14 (2. 12. 2026): oprava poskakování stránky v Androidu, přehlednější ceník, platby vedle sebe, recenze.
    v15 (2. 12. 2026): odkazy bez šipek, jen podtržený text.
    v16 (3. 12. 2026): recenze jsou vidět vždy (pod Ivanou, v menu), schvalování recenzí na stránce recenze-schvalit.
+   v17 (10. 12. 2026, úpravy od Ivany a Johnnyho): úvod jen logo a věta, „Jak to probíhá“ v jednom přechodu,
+     prostředky jen náhled s tlačítkem, fotky přímo v rezervaci (přijdou Ivaně v e-mailu), doprava podle adresy
+     na mapě, rezervace na telefonu vždy na jednu obrazovku, cena za hodinu zvýrazněná, střídání bílé a béžové,
+     SEO (popisky pro vyhledávače, strukturovaná data, obsah předvykreslený v HTML).
    Veškerý obsah webu je tady. Stránky se z těchto dat vykreslují,
    takže úprava ceny, textu nebo kontaktu se dělá jen v tomto souboru.
+   Po úpravě se znovu předvykreslí obsah v index.html (pro vyhledávače), dělá to MALUS/01 při sestavení verze.
    Právní texty (obchodní podmínky, poučení, formulář, osobní údaje) jsou v legal.js.
 
    Všechny kontakty, ceny, časy a údaje jsou od Ivany (podklady z 9. a 23. 11. 2026).
    Ivaniny odpovědi z 26. 11. 2026: podmínky platí od 7. 12. 2026, sobotní příplatek 25 % z celkové ceny,
    adresa ve Vrázově na web nepatří, úklid nad 5 h = celý den, rezervace 10 týdnů dopředu, tlačítko „Rezervovat úklid“.
-   K DOPLNĚNÍ před spuštěním:
+   K DOPLNĚNÍ:
    - booking.endpoint: zapojeno 2. 12. 2026 na Ivanin Kalendář Google „PURE HOME – úklidy“ (kalendar-google/NAVOD.md)
    - contact.facebookUrl: odkaz na stránku PureHome Ostrava na Facebooku (do té doby jen název)
-   - recenze (v14): před nahráním webu aktualizovat skript v Ivanině Google účtu (kalendar-google/NAVOD.md, část 1b)
+   - v17: před nahráním webu aktualizovat skript v Ivanině Google účtu (fotky v e-mailu, kalendar-google/NAVOD.md, část 1d)
 */
 window.PH = {
   brand: {
@@ -33,6 +38,8 @@ window.PH = {
     seat: 'Skalní 293/15, 793 42 Janovice u Rýmařova',
     vat: 'Neplátce DPH',
     area: 'Ostrava a okolí',
+    /* v17: kde uklízí, rozepsané (pro zákazníky i vyhledávače) */
+    areaLong: 'Celá Ostrava, třeba Poruba, Zábřeh, Hrabůvka, Výškovice, Dubina, Moravská Ostrava, Přívoz, Mariánské Hory, Vítkovice, Slezská Ostrava, Svinov nebo Krásné Pole. A okolí do 20 km od hranice Ostravy: Hlučín, Bohumín, Havířov, Orlová, Šenov, Vratimov, Klimkovice, Frýdek-Místek, Studénka, Bílovec a další obce.',
     hours: [['Pondělí–pátek', 'po domluvě'], ['Sobota', '+25\u00a0% k celkové ceně'], ['Neděle', 'zavřeno']],
     payment: 'Hotově, nebo převodem pomocí QR kódu. Platí se až po úklidu.',
     pay: [['cash', 'Hotově'], ['qr', 'Převodem pomocí QR kódu']]
@@ -59,24 +66,23 @@ window.PH = {
     { id: 'kontakt', label: 'Kontakt' }
   ],
 
+  /* v17: v úvodu jen logo a jedna věta (Ivana) */
   hero: {
-    line: 'Úklid domácností · Ostrava a okolí',
     tag: 'Profesionální úklidové služby',       /* slogan z loga */
-    title: 'Vrátíte se do čistého.',
-    lead: 'Prémiový úklid domácností. Uklízí Ivana osobně, s vlastním vybavením. Cenu znáte předem.',
-    cta: 'Rezervovat úklid',
-    more: 'Jak to probíhá'
+    title: 'Vrátíte se do čistého a bez starostí.',
+    cta: 'Rezervovat úklid'
   },
 
-  /* Příběh jednoho dne: slunce se při scrollu posouvá po stěně od rána do večera. */
+  /* v17: jak to probíhá v jednom přechodu, krátké body místo pěti kroků (Ivana: „je tam moc čtení“) */
   day: {
     label: 'Jak to probíhá',
-    phases: [
-      { when: 'Rezervace', title: 'Vyberte si termín.', text: 'V kalendáři vidíte volná dopoledne a odpoledne. Přidáte 5 až 8 fotek a Ivana podle nich potvrdí rozsah, termín i cenu.', chipsLabel: 'Co vyfotit', chips: ['Kuchyň', 'Sporák', 'Koupelna', 'Toaleta', 'Podlaha', 'Celkový pohled'], photos: true },
-      { when: 'Klíče', title: 'Nemusíte být doma.', text: 'Klíče můžete Ivaně předat předem. Jejich převzetí potvrdí předávacím protokolem, používá je jen k úklidu a nikomu je nedá.' },
-      { when: 'Úklid', title: 'Ivana uklízí přesně podle domluvy.', text: 'Přijede ve sjednaný termín s vlastním vybavením a šetrnými prostředky. Od vás potřebuje jen přístup, vodu a elektřinu.', tasks: ['Podlahy vysáté a vytřené', 'Koupelna a baterie', 'Toaleta', 'Kuchyňská linka', 'Prach z přístupných ploch', 'Odpad vynesený'] },
-      { when: 'Platba', title: 'Platíte až po úklidu.', text: 'Hotově, nebo převodem pomocí QR kódu. Domluvenou cenu bez vašeho souhlasu nenavýšíme.' },
-      { when: 'Hotovo', title: 'Vrátíte se do čistého.', text: 'A příště stačí napsat. Každý týden, jednou za 14 dní, nebo jen když je potřeba.', cta: true }
+    steps: [
+      'Vyberete si volné dopoledne či odpoledne.',
+      'Pošlete pár fotek a Ivana vám potvrdí cenu.',
+      'Nemusíte být doma.',
+      'Ivana má vlastní vybavení.',
+      'Od vás potřebuje jen přístup, vodu a elektřinu.',
+      'Platíte až po úklidu.'
     ]
   },
 
@@ -84,9 +90,7 @@ window.PH = {
   iva: {
     name: 'Ivana',
     role: 'Zakladatelka PURE HOME',
-    photo: { src: 'assets/img/ivana-1086.webp', srcset: 'assets/img/ivana-720.webp 720w, assets/img/ivana-1086.webp 1086w', w: 1086, h: 1448, alt: 'Ivana, zakladatelka PURE HOME' },
-    /* podpis jen křestním jménem (písmo Ms Madi převedené do křivek), ne její úřední podpis */
-    sig: { src: 'assets/img/podpis.svg', w: 2164, h: 793, alt: 'Ivana' },
+    photo: { src: 'assets/img/ivana-1086.webp', srcset: 'assets/img/ivana-720.webp 720w, assets/img/ivana-1086.webp 1086w', w: 1086, h: 1448, alt: 'Ivana, zakladatelka úklidové firmy PURE HOME v Ostravě' },
     letter: [
       'Dobrý den, jsem Ivana a PURE HOME je moje firma.',
       'Ke každému úklidu přijedu sama, s vlastním vybavením a šetrnými prostředky. Než přijedu, poprosím vás o pár fotek, abychom se předem domluvili na rozsahu i ceně. Žádná překvapení, ani v ceně.',
@@ -97,6 +101,7 @@ window.PH = {
   },
 
   services: {
+    label: 'Úklidové služby v Ostravě',
     title: 'Dva druhy úklidu. Vždy jasný rozsah.',
     regular: {
       name: 'Běžný úklid',
@@ -149,7 +154,6 @@ window.PH = {
       'Vyneseme běžný odpad'
     ],
     general: [
-      'Důkladněji vyčistíme kuchyň a koupelnu',
       'Umyjeme vnější plochy nábytku a spotřebičů',
       'Vyčistíme dveře, zárubně, kliky a vypínače',
       'Odstraníme prach i z horních ploch skříní',
